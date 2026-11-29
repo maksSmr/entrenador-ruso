@@ -31,7 +31,8 @@ export default function TarjetaPalabra({
       : undefined;
 
   const girarConTeclado = (evento) => {
-    if (!conVolteo) return;
+    // Solo la tarjeta voltea; Enter en «Escuchar» no debe girarla también.
+    if (!conVolteo || evento.target !== evento.currentTarget) return;
     if (evento.key === 'Enter' || evento.key === ' ' || evento.key === 'Spacebar') {
       evento.preventDefault();
       onVoltear();
@@ -76,6 +77,8 @@ export default function TarjetaPalabra({
               variante="fantasma"
               tamano="pequeno"
               onClick={reproducir}
+              disabled={conVolteo && volteada}
+              tabIndex={conVolteo && volteada ? -1 : undefined}
               aria-label={`Escuchar ${tarjeta.palabra} en ${idioma} (${codigoIdioma(idioma)})`}
             >
               <span aria-hidden="true">🔊</span> Escuchar

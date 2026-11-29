@@ -37,4 +37,16 @@ describe('tarjeta con giro 3D', () => {
     expect(screen.getByText('mamá')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /tarjeta: мама/i })).not.toBeInTheDocument();
   });
+
+  it('no voltea la tarjeta al usar el teclado dentro del botón de audio', () => {
+    render(<TarjetaControlada />);
+
+    const audio = screen.getByRole('button', { name: /escuchar мама/i });
+    fireEvent.keyDown(audio, { key: 'Enter' });
+
+    expect(screen.getByRole('button', { name: /tarjeta: мама/i })).not.toHaveClass(
+      'tarjeta-palabra--volteada',
+    );
+    expect(screen.queryByText('mamá')).not.toBeInTheDocument();
+  });
 });

@@ -79,7 +79,7 @@ Cada curso pertenece a un maestro; cada alumno se inscribe mediante código; cad
 Ver `PLAN.md` para el tablero completo. Estado actual:
 
 - **Tandas 1 a 10 terminadas** (documentación, SQL, autenticación, cursos, lecciones/tarjetas/CSV, planes, Leitner, quiz/XP/racha, Stripe, frontend, pruebas y CI/CD).
-- Backend: **80 pruebas Jest en verde** (16 suites). Frontend: **47 pruebas RTL/Jest en verde** (17 suites) y build de producción correcto.
+- Backend: **80 pruebas Jest en verde** (16 suites). Frontend: **48 pruebas RTL/Jest en verde** (17 suites) y build de producción correcto.
 - `npm audit` sin vulnerabilidades en backend y frontend (se actualizó a Vite 7 y React Router 7).
 - CI/CD, README y guías de despliegue, pruebas manuales, accesibilidad y defensa ya escritos.
 - Rutas del spec implementadas (`/precios`, `/registro-maestro`, `/panel`, `/maestro`, `/maestro/curso/:id`, `/maestro/plan`, `/bases/ruso`, etc.) con alias de compatibilidad (`/herramientas/ruso`). Añadidas `/estudiar/flashcards`, `/estudiar/ordenar-letras`, `/estudiar/ordenar-palabras` y `/panel-admin`.
