@@ -12,6 +12,8 @@ export const IDIOMAS_AUDIO = {
   espanol: 'es-ES',
 };
 
+const ACENTO_COMBINANTE = '\u0301';
+
 export function codigoIdioma(idioma) {
   if (!idioma) return 'ru-RU';
   const clave = String(idioma).trim().toLocaleLowerCase('es');
@@ -20,48 +22,104 @@ export function codigoIdioma(idioma) {
   return 'ru-RU';
 }
 
-/** Devuelve una voz adecuada o null. Lista vacía => el navegador aún no ha cargado las voces. */
+/**
+ * El TTS lee mejor el cirílico sin marcas de acento ni signos de puntuación.
+ * «¡Привет!» se pronuncia como «Привет», no como «privete» con voz española.
+ */
+export function limpiarTextoParaVoz(texto) {
+  return String(texto ?? '')
+    .replace(new RegExp(ACENTO_COMBINANTE, 'g'), '')
+    .replace(/[«»"“”()[\]]/g, ' ')
+    .replace(/[!?¡¿.,;:]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Prefiere la voz exacta (ru-RU), luego cualquier variante rusa (ru, ru-RU). */
 export function buscarVoz(idioma) {
   if (typeof window === 'undefined' || !window.speechSynthesis || !window.speechSynthesis.getVoices) {
     return null;
   }
-  const codigo = codigoIdioma(idioma);
-  const prefijo = codigo.split('-')[0].toLowerCase();
+  const codigo = codigoIdioma(idioma).toLowerCase().replace('_', '-');
+  const prefijo = codigo.split('-')[0];
+  const normalizar = (lang) => String(lang || '').toLowerCase().replace('_', '-');
   const voces = window.speechSynthesis.getVoices() || [];
-  return voces.find((voz) => voz.lang && voz.lang.toLowerCase().replace('_', '-').startsWith(prefijo)) || null;
+  const candidatas = voces.filter((voz) => {
+    const lang = normalizar(voz.lang);
+    return lang === codigo || lang === prefijo || lang.startsWith(`${prefijo}-`);
+  });
+  return (
+    candidatas.find((voz) => normalizar(voz.lang) === codigo) ||
+    candidatas.find((voz) => normalizar(voz.lang) === prefijo) ||
+    candidatas[0] ||
+    null
+  );
+}
+
+function reproducirAhora(texto, codigo, voz, { velocidad, tono, volumen }) {
+  const sintesis = window.speechSynthesis;
+  sintesis.cancel();
+  const enunciado = new window.SpeechSynthesisUtterance(texto);
+  enunciado.text = texto;
+  enunciado.lang = codigo;
+  enunciado.rate = velocidad;
+  enunciado.pitch = tono;
+  enunciado.volume = volumen;
+  if (voz) enunciado.voice = voz;
+  sintesis.speak(enunciado);
 }
 
 /**
- * Reproduce texto con la síntesis de voz del navegador.
- * Devuelve { ok, mensaje } para poder mostrar un aviso accesible si no hay voz.
+ * Reproduce texto con síntesis rusa real. Si el navegador aún no ha cargado las
+ * voces, espera a `voiceschanged` en vez de dejar que una voz española lea el
+ * cirílico como «privete». Devuelve { ok, mensaje, diferido? }.
  */
-export function hablar(texto, { idioma = 'ru-RU', velocidad = 0.9 } = {}) {
+export function hablar(
+  texto,
+  { idioma = 'ruso', velocidad = 0.92, tono = 1, volumen = 1 } = {},
+) {
   const codigo = codigoIdioma(idioma);
-  if (!texto) {
+  const hablado = limpiarTextoParaVoz(texto);
+  if (!hablado) {
     return { ok: false, mensaje: 'No hay texto para reproducir.' };
   }
-  if (typeof window === 'undefined' || typeof window.SpeechSynthesisUtterance === 'undefined' || !window.speechSynthesis) {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.SpeechSynthesisUtterance === 'undefined' ||
+    !window.speechSynthesis
+  ) {
     return { ok: false, mensaje: `Este navegador no puede leer en voz alta. Consulta la transcripción: ${texto}` };
   }
 
   const voces = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-  if (voces.length > 0 && !buscarVoz(codigo)) {
+  const voz = buscarVoz(codigo);
+
+  if (voces.length === 0 && !voz) {
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      const alCargarVoces = () => {
+        window.speechSynthesis.removeEventListener?.('voiceschanged', alCargarVoces);
+        const vozRusa = buscarVoz(codigo);
+        if (vozRusa) reproducirAhora(hablado, codigo, vozRusa, { velocidad, tono, volumen });
+      };
+      window.speechSynthesis.addEventListener('voiceschanged', alCargarVoces, { once: true });
+      return { ok: true, mensaje: 'Preparando la voz rusa…', diferido: true };
+    }
     return {
       ok: false,
-      mensaje: `No hay voz instalada para ${codigo}. Puedes leer la transcripción: ${texto}`,
+      mensaje: `El navegador aún no cargó la voz rusa. Inténtalo de nuevo o lee la transcripción: ${texto}`,
+    };
+  }
+
+  if (voces.length > 0 && !voz) {
+    return {
+      ok: false,
+      mensaje: `No hay voz rusa instalada. No la imitamos con otra lengua: puedes leer la transcripción: ${texto}`,
     };
   }
 
   try {
-    window.speechSynthesis.cancel();
-    const enunciado = new window.SpeechSynthesisUtterance(String(texto));
-    enunciado.lang = codigo;
-    enunciado.rate = velocidad;
-    enunciado.pitch = 1;
-    const voz = buscarVoz(codigo);
-    if (voz) enunciado.voice = voz;
-    window.speechSynthesis.speak(enunciado);
-    return { ok: true, mensaje: `Reproduciendo: ${texto}` };
+    reproducirAhora(hablado, codigo, voz, { velocidad, tono, volumen });
+    return { ok: true, mensaje: `Reproduciendo: ${hablado}` };
   } catch {
     return { ok: false, mensaje: `No se pudo reproducir el audio. Transcripción: ${texto}` };
   }
@@ -134,6 +192,7 @@ export default {
   IDIOMAS_AUDIO,
   codigoIdioma,
   buscarVoz,
+  limpiarTextoParaVoz,
   ABECEDARIO_RUSO,
   FRASES_EJEMPLO,
   TECLADO_CIRILICO,

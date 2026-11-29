@@ -1,51 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DocumentoTitulo from '../atomos/DocumentoTitulo';
 import Insignia from '../atomos/Insignia';
 import { EstadoCarga, EstadoError, EstadoVacio } from '../moleculas/Estado';
 import PracticaTarjetas from '../organismos/PracticaTarjetas';
-import { useAutenticacion } from '../hooks/useAutenticacion';
-import { listarLecciones, listarMisCursos, listarTarjetas } from '../servicios/api';
+import useMaterialClase from '../hooks/useMaterialClase';
 
 const LIMITE = 40;
 
 /** Flashcards centralizadas: reúne las tarjetas de todos los cursos del alumno. */
 export default function Flashcards() {
-  const { token } = useAutenticacion();
-  const [tarjetas, setTarjetas] = useState([]);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState('');
-
-  const cargar = useCallback(async () => {
-    setCargando(true);
-    setError('');
-    try {
-      const cursos = await listarMisCursos(token);
-      const listaCursos = Array.isArray(cursos) ? cursos : [];
-      const porCurso = await Promise.all(
-        listaCursos.map(async (curso) => {
-          const id = curso.id || curso.curso_id;
-          const lecciones = await listarLecciones(id, token).catch(() => []);
-          const listaLecciones = Array.isArray(lecciones) ? lecciones : [];
-          const grupos = await Promise.all(
-            listaLecciones.map((leccion) =>
-              listarTarjetas(leccion.id, token).catch(() => []),
-            ),
-          );
-          return grupos.flat();
-        }),
-      );
-      setTarjetas(porCurso.flat().slice(0, LIMITE));
-    } catch (errorApi) {
-      setError(errorApi.message || 'No se pudieron cargar tus flashcards.');
-    } finally {
-      setCargando(false);
-    }
-  }, [token]);
-
-  useEffect(() => {
-    cargar();
-  }, [cargar]);
+  const { tarjetas, cargando, error, recargar: cargar } = useMaterialClase({
+    limite: LIMITE,
+    mensajeError: 'No se pudieron cargar tus flashcards.',
+  });
 
   return (
     <>

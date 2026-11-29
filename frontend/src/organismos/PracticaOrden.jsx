@@ -10,8 +10,8 @@ import { comprobarOrden, configuracionModo } from '../utilidades/ejerciciosOrden
  * Ordenar letras → palabra rusa, o palabras → oración rusa.
  * Mismo patrón que las flashcards: feedback inmediato y sin nuevas llamadas a la API.
  */
-export default function PracticaOrden({ modo = 'letras' }) {
-  const config = configuracionModo(modo);
+export default function PracticaOrden({ modo = 'letras', tarjetas = [] }) {
+  const config = configuracionModo(modo, { tarjetas });
   const [indice, setIndice] = useState(0);
   const [seleccion, setSeleccion] = useState([]);
   const [resultado, setResultado] = useState(null);
@@ -101,6 +101,11 @@ export default function PracticaOrden({ modo = 'letras' }) {
 
   return (
     <section className="seccion seccion--estrecha ordenar" aria-labelledby="ordenar-titulo">
+      <p className="texto-pequeno texto-suave">
+        {config.origen === 'clase'
+          ? 'Ejercicios con palabras y frases de tus clases.'
+          : 'Ejercicios de ejemplo: aún no hay tarjetas en tus clases.'}
+      </p>
       <p className="texto-pequeno">
         Ejercicio {indice + 1} de {config.items.length} · {aciertos} aciertos
       </p>

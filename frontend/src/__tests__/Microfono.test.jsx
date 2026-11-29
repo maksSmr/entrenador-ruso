@@ -62,4 +62,26 @@ describe('micrófono con Web Speech API', () => {
     expect(screen.getByText(/no diste permiso al micrófono/i)).toBeInTheDocument();
     expect(onError).toHaveBeenCalled();
   });
+
+  it('reintenta un fallo de servicio sin decir falsamente que no hay red', () => {
+    render(<Microfono />);
+
+    fireEvent.click(screen.getByRole('button', { name: /pronunciar en ruso/i }));
+    act(() => {
+      instancias[0].onerror({ error: 'network' });
+    });
+    expect(screen.getByText(/reintentando/i)).toBeInTheDocument();
+
+    act(() => {
+      instancias[0].onend();
+    });
+    expect(instancias).toHaveLength(2);
+    expect(instancias[1].start).toHaveBeenCalled();
+
+    act(() => {
+      instancias[1].onerror({ error: 'network' });
+    });
+    expect(screen.getByText(/servicio de voz del navegador no respondió/i)).toBeInTheDocument();
+    expect(screen.queryByText(/no detectamos conexión/i)).not.toBeInTheDocument();
+  });
 });

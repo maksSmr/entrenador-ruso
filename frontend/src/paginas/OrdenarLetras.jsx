@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
 import DocumentoTitulo from '../atomos/DocumentoTitulo';
+import { EstadoCarga } from '../moleculas/Estado';
+import useMaterialClase from '../hooks/useMaterialClase';
 import PracticaOrden from '../organismos/PracticaOrden';
 
 export default function OrdenarLetras() {
+  const { tarjetas, cargando } = useMaterialClase();
+
   return (
     <>
       <DocumentoTitulo
@@ -15,7 +19,11 @@ export default function OrdenarLetras() {
         <p className="texto-suave">
           Pulsa las letras en orden, escucha la palabra y repite con el micrófono. Todo en español.
         </p>
-        <PracticaOrden modo="letras" />
+        {cargando ? (
+          <EstadoCarga mensaje="Reuniendo palabras de tus clases…" />
+        ) : (
+          <PracticaOrden modo="letras" tarjetas={tarjetas} />
+        )}
         <p className="texto-pequeno"><Link to="/estudiar">← Volver a Estudiar</Link></p>
       </section>
     </>

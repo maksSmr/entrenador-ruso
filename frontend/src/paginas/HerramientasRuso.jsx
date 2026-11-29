@@ -6,6 +6,8 @@ import Campo from '../atomos/Campo';
 import Insignia from '../atomos/Insignia';
 import { ABECEDARIO_RUSO, FRASES_EJEMPLO, TECLADO_CIRILICO, hablar } from '../utilidades/audio';
 import { compararRespuesta, marcarAcento, posicionesVocales } from '../utilidades/cirilico';
+import { ejemplosDesdeTarjetas, ejerciciosDesdeTarjetas } from '../utilidades/ejerciciosOrden';
+import useMaterialClase from '../hooks/useMaterialClase';
 
 const GRUPOS = [
   { titulo: 'Se parecen al español', letras: ['А', 'К', 'М', 'О', 'Т'] },
@@ -20,7 +22,15 @@ const PALABRAS_EJERCICIO = [
   { esperada: 'приве\u0301т', pista: 'hola, con acento en la e' },
 ];
 
+/** Convierte las tarjetas del alumno en palabras para escribir; si no hay, usa las del curso base. */
+function palabrasParaEscribir(ejercicios) {
+  return ejercicios
+    .slice(0, 6)
+    .map(({ esperada, pista }) => ({ esperada, pista }));
+}
+
 export default function HerramientasRuso() {
+  const { tarjetas } = useMaterialClase();
   const [letraIndice, setLetraIndice] = useState(0);
   const [opcionLetra, setOpcionLetra] = useState(null);
   const [palabraIndice, setPalabraIndice] = useState(0);
@@ -30,6 +40,21 @@ export default function HerramientasRuso() {
   const [posicionAcento, setPosicionAcento] = useState(2);
   const [avisoAudio, setAvisoAudio] = useState('');
   const areaReferencia = useRef(null);
+
+  const ejerciciosClase = useMemo(
+    () => ejerciciosDesdeTarjetas(tarjetas, 'letras'),
+    [tarjetas],
+  );
+  const ejemplosClase = useMemo(() => ejemplosDesdeTarjetas(tarjetas), [tarjetas]);
+  const palabras = useMemo(
+    () => (ejerciciosClase.length
+      ? palabrasParaEscribir(ejerciciosClase)
+      : PALABRAS_EJERCICIO),
+    [ejerciciosClase],
+  );
+  const frases = ejemplosClase.length ? ejemplosClase : FRASES_EJEMPLO;
+  const usaMaterialClase = ejerciciosClase.length > 0 || ejemplosClase.length > 0;
+  const palabraActual = palabras[palabraIndice % palabras.length];
 
   const letra = ABECEDARIO_RUSO[letraIndice];
   const opcionesLetra = useMemo(() => {
@@ -56,7 +81,7 @@ export default function HerramientasRuso() {
   };
 
   const comprobar = () => {
-    setComparacion(compararRespuesta(escrita, PALABRAS_EJERCICIO[palabraIndice].esperada));
+    setComparacion(compararRespuesta(escrita, palabraActual.esperada));
   };
 
   return (
@@ -73,6 +98,11 @@ export default function HerramientasRuso() {
         </p>
         <p className="texto-pequeno">
           ¿Buscas tus tarjetas? Están centralizadas en <Link to="/estudiar/flashcards">Estudiar → Flashcards</Link>.
+        </p>
+        <p className="texto-pequeno texto-suave" role="status" aria-live="polite">
+          {usaMaterialClase
+            ? 'Palabras y frases tomadas de tus clases.'
+            : 'Por ahora practicamos con los ejemplos del curso base.'}
         </p>
 
         <section aria-labelledby="alfabeto-titulo" className="seccion">
@@ -155,6 +185,14 @@ export default function HerramientasRuso() {
                 ))}
               </select>
             </div>
+            {palabraAcento ? (
+              <>
+                <p className="texto-pequeno texto-suave">Palabra base</p>
+                <p className="palabra-marco" lang="ru">
+                  {palabraAcento}
+                </p>
+              </>
+            ) : null}
             <p
               className="resultado-acento"
               lang="ru"
@@ -173,7 +211,7 @@ export default function HerramientasRuso() {
           <div className="tarjeta ejercicio">
             <h3>Ejercicio: formar palabras</h3>
             <p>
-              Escribe <strong>{PALABRAS_EJERCICIO[palabraIndice].pista}</strong> en ruso.
+              Escribe <strong>{palabraActual.pista}</strong> en ruso.
             </p>
             <div className="campo">
               <label htmlFor="respuesta-cirilica">Tu respuesta</label>
@@ -218,7 +256,7 @@ export default function HerramientasRuso() {
                 onClick={() => {
                   setEscrita('');
                   setComparacion(null);
-                  setPalabraIndice((valor) => (valor + 1) % PALABRAS_EJERCICIO.length);
+                  setPalabraIndice((valor) => (valor + 1) % palabras.length);
                 }}
               >
                 Otra palabra
@@ -238,7 +276,7 @@ export default function HerramientasRuso() {
         <section aria-labelledby="frases-titulo" className="seccion">
           <h2 id="frases-titulo">Frases de ejemplo</h2>
           <div className="rejilla-dos">
-            {FRASES_EJEMPLO.map((frase) => (
+            {frases.map((frase) => (
               <article className="tarjeta frase" key={frase.ruso}>
                 <div>
                   <p className="ejemplo-ruso" lang="ru">

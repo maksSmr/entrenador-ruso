@@ -85,7 +85,7 @@ export default function Estudiar() {
           {cursos.map((curso) => {
             const id = curso.id || curso.curso_id;
             return (
-              <article className="tarjeta" key={id}>
+              <article className="tarjeta tarjeta-curso" key={id}>
                 <div className="tarjeta-curso__cabecera">
                   <h3>{curso.nombre}</h3>
                   <Insignia tono="indigo">{curso.idioma || 'Ruso'}</Insignia>
@@ -106,7 +106,7 @@ export default function Estudiar() {
           })}
         </div>
 
-        <p className="texto-pequeno texto-suave">
+        <p className="estudiar-pie texto-pequeno texto-suave">
           ¿Quieres ver tu progreso? <Link to="/panel">Ir a Mi panel</Link>.
         </p>
       </section>

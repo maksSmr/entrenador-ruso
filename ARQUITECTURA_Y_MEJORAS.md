@@ -511,35 +511,40 @@ El alfabeto está agrupado exactamente como pedía el spec:
 | Función | Qué hace |
 |---|---|
 | `codigoIdioma` | Convierte `ruso` → `ru-RU`, `inglés` → `en-US`, etc. |
-| `buscarVoz` | Busca una voz instalada para ese idioma. |
-| `hablar` | Usa `speechSynthesis`. Si no hay voz, devuelve un mensaje accesible con la transcripción en vez de fallar. |
+| `limpiarTextoParaVoz` | Quita acento combinante, paréntesis, comillas y puntuación (incluidos `¡` y `¿`). |
+| `buscarVoz` | Prefiere `ru-RU`, luego `ru` y otras variantes; nunca cae a `es-ES`. |
+| `hablar` | Usa `speechSynthesis` con `rate` 0.92, espera `voiceschanged` si hace falta y devuelve un mensaje accesible con la transcripción si no hay voz rusa. |
 | `detenerAudio` | Cancela la reproducción. |
 
 También exporta `ABECEDARIO_RUSO` con 33 letras y ejemplo de cada una, `FRASES_EJEMPLO` y `TECLADO_CIRILICO`.
+
+### `reconocimientoVoz.js` y `Microfono.jsx`
+
+`crearReconocedor` envuelve `SpeechRecognition`/`webkitSpeechRecognition` en `ru-RU`. `mensajeErrorVoz` distingue permisos, falta de micrófono, contexto no seguro, sin red y fallo del servicio. El error `network` se reintenta **una sola vez**: si `navigator.onLine` es `true`, el aviso dice que falló el servicio del navegador, no que falte internet. `Microfono` admite `onResultado`, `onError`, `idioma` y `etiqueta`, y siempre deja un `role="status"`.
+
+### `useMaterialClase.js` y `ejerciciosOrden.js`
+
+`useMaterialClase` reutiliza el patrón de Flashcards: `listarMisCursos` → `listarLecciones` → `listarTarjetas`, con `Array.isArray` y `catch` por lección. Flashcards, Bases y los dos juegos de orden comparten ese hook. `ejerciciosDesdeTarjetas` convierte `palabra` en letras y `ejemplo_ruso` en palabras; `ejemplosDesdeTarjetas` alimenta las frases de Bases. Si no hay tarjetas, se mantienen `PALABRAS_PARA_ORDENAR`, `FRASES_PARA_ORDENAR` y `FRASES_EJEMPLO` como fallback.
 
 ## 4.6 Accesibilidad y estilos
 
 `global.css` incluye:
 
 - Variables CSS y diseño mobile-first con Flexbox/Grid.
-- Foco visible.
-- Enlace «Saltar al contenido».
-- `prefers-reduced-motion` para la animación de las tarjetas.
+- Paleta azul ruso / rojo controlado / ámbar / marfil, sin degradados morados.
+- Foco visible y enlace «Saltar al contenido».
+- Giro 3D con frente azul y dorso marfil para que las dos caras se distingan.
+- Márgenes y padding consistentes en Bases y en las tarjetas de «Práctica rápida».
+- `prefers-reduced-motion` para el volteo, el cargador y los hover.
 - No usar solo color: los aciertos/errores llevan texto o icono.
 
 `frontend/ACCESIBILIDAD.md` trae la lista de verificación de teclado y Lighthouse.
 
 ## 4.7 Pruebas frontend
 
-5 suites / 14 pruebas:
+19 suites / 60 pruebas. Además de las básicas (`Login`, `RutaProtegida`, `Repaso`, `Quiz`, `cirilico`), están `Audio.test.js` (voz rusa y limpieza), `ReconocimientoVoz.test.js` y `Microfono.test.jsx` (red vs. servicio y reintento), `BasesRuso.test.jsx` y `PracticaOrden.test.jsx` (material de clase y fallback), `Flashcards.test.jsx` y `Estudiar.test.jsx`.
 
-- `Login.test.jsx`: campos vacíos, error del servidor, correo no verificado.
-- `RutaProtegida.test.jsx`: redirecciones por sesión y rol.
-- `Repaso.test.jsx`: giro con teclado y llamada a la API.
-- `Quiz.test.jsx`: retroalimentación.
-- `cirilico.test.js`: acento y comparación tolerante.
-
-Backend: 13 suites / 52 pruebas. Ambos con `npm audit` limpio.
+Backend: 16 suites / 80 pruebas.
 
 ---
 

@@ -46,4 +46,23 @@ describe('práctica de ordenación', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(screen.getByText(/ejercicio 2 de 4/i)).toBeInTheDocument();
   });
+
+  it('forma palabras con el material de las clases', () => {
+    render(
+      <PracticaOrden
+        modo="letras"
+        tarjetas={[{ id: 't1', palabra: 'книга', traduccion: 'libro' }]}
+      />,
+    );
+
+    expect(screen.getByText(/con palabras y frases de tus clases/i)).toBeInTheDocument();
+    pulsarFicha('к');
+    pulsarFicha('н');
+    pulsarFicha('и');
+    pulsarFicha('г');
+    pulsarFicha('а');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Comprobar respuesta' }));
+    expect(screen.getByText(/correcto/i)).toBeInTheDocument();
+  });
 });

@@ -122,9 +122,11 @@ Una cajita de utilidades para cuando estás escribiendo:
 - El **alfabeto** agrupado en «parecidos al español», «falsas amigas» y «nuevas».
 - Escribes `privet` y se convierte en **привет** (teclado de transliteración o distribución ЙЦУКЕН).
 - Colocas el **acento** en la vocal correcta sin saber dónde va el carácter especial.
-- Un botón de **audio** que pronuncia la palabra con la voz de tu navegador. Si no hay voz rusa instalada, te muestra la transcripción para que no te quedes sin respuesta.
+- Un botón de **audio** que busca una voz **ru-RU** y limpia signos como «¡Привет!» antes de leer. Así no se oye «privete» con voz española. Si no hay voz rusa, no la imita: muestra la transcripción.
 
-Desde **Estudiar** tienes las prácticas centralizadas: **Flashcards** (todas tus tarjetas, con giro 3D y audio), **Ordenar letras** (formas palabras rusas) y **Ordenar palabras** (formas oraciones). En los dos modos nuevos puedes pulsar el **micrófono** y repetir en ruso: si el navegador no lo soporta o no das permiso, verás un mensaje claro y siempre puedes ordenar con el teclado.
+Desde **Estudiar** tienes las prácticas centralizadas: **Flashcards** (todas tus tarjetas, con giro 3D y audio), **Ordenar letras** (formas palabras rusas) y **Ordenar palabras** (formas oraciones). Los ejercicios y ejemplos salen de las tarjetas de tus clases; si todavía no hay, se usan los ejemplos del curso base. En los dos modos nuevos puedes pulsar el **micrófono** y repetir en ruso: si el navegador no lo soporta o no das permiso, verás un mensaje claro y siempre puedes ordenar con el teclado.
+
+Si aparece «El servicio de voz del navegador no respondió», **no es un fallo de tu WiFi**: Chrome llama `network` a varios fallos internos del reconocedor. La app reintenta una vez, comprueba `navigator.onLine` y solo dice «No detectamos conexión» cuando realmente no hay red. El micrófono exige **HTTPS o localhost**; con `http://` en otra máquina verás el aviso de contexto no seguro.
 
 ### 2.7 Vuelves mañana
 
