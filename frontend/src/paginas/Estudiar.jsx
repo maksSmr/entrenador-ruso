@@ -56,13 +56,13 @@ export default function Estudiar() {
             <article className="tarjeta modo-practica">
               <span className="modo-practica__icono" aria-hidden="true">🔤</span>
               <h3>Ordenar letras</h3>
-              <p>Forma palabras rusas y repite con el micrófono.</p>
+              <p>Forma palabras rusas y escucha cómo suenan.</p>
               <Link className="enlace-boton" to="/estudiar/ordenar-letras">Ordenar letras</Link>
             </article>
             <article className="tarjeta modo-practica">
               <span className="modo-practica__icono" aria-hidden="true">💬</span>
               <h3>Ordenar palabras</h3>
-              <p>Forma oraciones en ruso y practica la pronunciación.</p>
+              <p>Forma oraciones en ruso y escucha la pronunciación.</p>
               <Link className="enlace-boton" to="/estudiar/ordenar-palabras">Ordenar palabras</Link>
             </article>
           </div>

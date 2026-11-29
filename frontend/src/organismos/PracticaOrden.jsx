@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Boton from '../atomos/Boton';
 import BarraProgreso from '../moleculas/BarraProgreso';
-import Microfono from '../moleculas/Microfono';
 import { hablar } from '../utilidades/audio';
-import { compararRespuesta } from '../utilidades/cirilico';
 import {
   claveResultadoOrden,
   comprobarOrden,
@@ -21,7 +19,6 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
   const [indice, setIndice] = useState(0);
   const [seleccion, setSeleccion] = useState([]);
   const [resultado, setResultado] = useState(null);
-  const [voz, setVoz] = useState(null);
   const [avisoAudio, setAvisoAudio] = useState('');
   const [corregidas, setCorregidas] = useState(() => new Set());
   const [finalizado, setFinalizado] = useState(false);
@@ -103,7 +100,6 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
   };
 
   const siguiente = () => {
-    setVoz(null);
     setAvisoAudio('');
     setResultado(null);
     setSeleccion([]);
@@ -115,7 +111,6 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
     setIndice(0);
     setSeleccion([]);
     setResultado(null);
-    setVoz(null);
     setAvisoAudio('');
     setCorregidas(new Set());
     setEstadoXP(null);
@@ -126,16 +121,6 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
   const escuchar = () => {
     const resultadoAudio = hablar(item.esperada, { idioma: 'ruso' });
     setAvisoAudio(resultadoAudio.ok ? '' : resultadoAudio.mensaje);
-  };
-
-  const usarVoz = (texto) => {
-    const comparacion = compararRespuesta(texto, item.esperada);
-    setVoz({
-      texto,
-      mensaje: comparacion.correcta
-        ? `Pronunciación correcta: ${texto}`
-        : `Dijiste «${texto}». ${comparacion.mensaje}`,
-    });
   };
 
   if (finalizado) {
@@ -206,13 +191,6 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
           {avisoAudio}
         </p>
 
-        <Microfono
-          idioma="ru-RU"
-          etiqueta="Pronunciar"
-          onResultado={usarVoz}
-          onError={(mensaje) => setVoz({ texto: '', mensaje })}
-        />
-
         <p className="texto-pequeno texto-suave">Tu respuesta:</p>
         <div className="ordenar__zona" aria-label="Tu respuesta">
           {seleccion.length === 0 ? (
@@ -264,11 +242,6 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
         >
           {resultado ? `${resultado.correcta ? '✓ ' : '✗ '}${resultado.mensaje}` : ''}
         </p>
-        {voz ? (
-          <p className="texto-pequeno" role="status" aria-live="polite">
-            {voz.mensaje}
-          </p>
-        ) : null}
       </div>
     </section>
   );

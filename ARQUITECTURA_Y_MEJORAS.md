@@ -462,8 +462,8 @@ Luego hay funciones por recurso: `login`, `registrarMaestro`, `listarCursos`, `c
 |---|---|---|
 | `/estudiar` | Estudiar | Entrada única: flashcards, ordenar letras/palabras y cursos. |
 | `/estudiar/flashcards` | Flashcards | Tarjetas de todos los cursos con giro 3D y Leitner. |
-| `/estudiar/ordenar-letras` | OrdenarLetras | Ordena cirílico → palabra y repite con micrófono `ru-RU`. |
-| `/estudiar/ordenar-palabras` | OrdenarPalabras | Ordena palabras → oración y practica pronunciación. |
+| `/estudiar/ordenar-letras` | OrdenarLetras | Ordena cirílico → palabra, escucha la respuesta y gana XP. |
+| `/estudiar/ordenar-palabras` | OrdenarPalabras | Ordena palabras → oración, escucha la respuesta y gana XP. |
 | `/panel` | PanelAlumno | XP, racha, nivel, progreso. Tu parche evita el crash cuando `cursos` llega como número. |
 | `/curso/:id` | CursoAlumno | Lecciones publicadas del curso. |
 | `/repaso/:cursoId` | Repaso | Flashcards, giro con teclado, «Lo sabía» / «No lo sabía», resumen final, «Ver tarjetas de mis lecciones» y «Reiniciar tarjetas (sin XP)». |
@@ -523,9 +523,9 @@ El alfabeto está agrupado exactamente como pedía el spec:
 
 También exporta `ABECEDARIO_RUSO` con 33 letras y ejemplo de cada una, `FRASES_EJEMPLO` y `TECLADO_CIRILICO`.
 
-### `reconocimientoVoz.js` y `Microfono.jsx`
+### `reconocimientoVoz.js` y `Microfono.jsx` (sin botón en la interfaz)
 
-`crearReconocedor` envuelve `SpeechRecognition`/`webkitSpeechRecognition` en `ru-RU`. `mensajeErrorVoz` distingue permisos, falta de micrófono, contexto no seguro, sin red y fallo del servicio. El error `network` se reintenta **una sola vez**: si `navigator.onLine` es `true`, el aviso dice que falló el servicio del navegador, no que falte internet. `Microfono` admite `onResultado`, `onError`, `idioma` y `etiqueta`, y siempre deja un `role="status"`.
+El reconocimiento de voz ya **no se ofrece al alumno**: el servicio `SpeechRecognition` del navegador no era fiable y el botón de «Pronunciar» se retiró de los ejercicios. Los módulos siguen en el repositorio como referencia técnica, pero ninguna página los monta. La práctica usa solo `speechSynthesis` («Escuchar») y el teclado, que sí funcionan sin permisos especiales.
 
 ### `useMaterialClase.js` y `ejerciciosOrden.js`
 

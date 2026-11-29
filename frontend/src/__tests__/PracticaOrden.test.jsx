@@ -41,6 +41,7 @@ describe('práctica de ordenación', () => {
     render(<PracticaOrden modo="letras" />);
 
     expect(screen.getByText(/ordena las letras/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /pronunciar/i })).not.toBeInTheDocument();
     pulsarFicha('м');
     pulsarFicha('а');
     pulsarFicha('м');
