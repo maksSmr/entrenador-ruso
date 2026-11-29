@@ -46,7 +46,7 @@ entrenador-ruso/
 │   │   ├── utilidades/      esquemas Zod, tokens, fechas, Leitner, racha, quiz, correo
 │   │   ├── app.js           app sin escuchar (para Jest)
 │   │   └── server.js        arranque del puerto
-│   ├── migraciones/         001..006 (SQL versionado)
+│   ├── migraciones/         001..011 (SQL versionado)
 │   ├── semillas/            datos de ejemplo
 │   ├── pruebas/             Jest + supertest
 │   ├── .env.example

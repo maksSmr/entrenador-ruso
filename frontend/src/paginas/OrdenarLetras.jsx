@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom';
 import DocumentoTitulo from '../atomos/DocumentoTitulo';
 import { EstadoCarga } from '../moleculas/Estado';
 import useMaterialClase from '../hooks/useMaterialClase';
+import { useAutenticacion } from '../hooks/useAutenticacion';
 import PracticaOrden from '../organismos/PracticaOrden';
 
 export default function OrdenarLetras() {
   const { tarjetas, cargando } = useMaterialClase();
+  const { token } = useAutenticacion();
 
   return (
     <>
@@ -22,7 +24,7 @@ export default function OrdenarLetras() {
         {cargando ? (
           <EstadoCarga mensaje="Reuniendo palabras de tus clases…" />
         ) : (
-          <PracticaOrden modo="letras" tarjetas={tarjetas} />
+          <PracticaOrden modo="letras" tarjetas={tarjetas} token={token} />
         )}
         <p className="texto-pequeno"><Link to="/estudiar">← Volver a Estudiar</Link></p>
       </section>

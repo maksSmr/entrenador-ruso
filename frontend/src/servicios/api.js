@@ -196,6 +196,10 @@ export function enviarResultadoQuiz(datos, token) {
   return peticion('/quiz/resultado', { metodo: 'POST', cuerpo: datos, token });
 }
 
+export function enviarResultadoOrden(datos, token) {
+  return peticion('/orden/resultado', { metodo: 'POST', cuerpo: datos, token });
+}
+
 /* ------------------------------- REPASO --------------------------------- */
 
 export function listarRepaso(cursoId, token) {
@@ -270,6 +274,7 @@ export default {
   generarTarjetasIA,
   obtenerQuiz,
   enviarResultadoQuiz,
+  enviarResultadoOrden,
   listarRepaso,
   responderRepaso,
   reiniciarRepaso,

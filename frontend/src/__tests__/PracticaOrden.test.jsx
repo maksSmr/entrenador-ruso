@@ -1,12 +1,39 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PracticaOrden from '../organismos/PracticaOrden';
+import { enviarResultadoOrden } from '../servicios/api';
+import { claveResultadoOrden, PALABRAS_PARA_ORDENAR } from '../utilidades/ejerciciosOrden';
 
 jest.mock('../utilidades/audio', () => ({
   hablar: () => ({ ok: true, mensaje: 'Reproduciendo' }),
+  detenerAudio: jest.fn(),
 }));
+
+jest.mock('../servicios/api', () => ({
+  enviarResultadoOrden: jest.fn(),
+}));
+
+const respuestaXP = {
+  xp_ganado: 60,
+  xp_total: 150,
+  racha: 6,
+  nivel: 2,
+  ya_premiado: false,
+};
+
+beforeEach(() => {
+  enviarResultadoOrden.mockReset().mockResolvedValue(respuestaXP);
+});
 
 function pulsarFicha(texto) {
   fireEvent.click(screen.getAllByRole('button', { name: texto })[0]);
+}
+
+function completarRonda() {
+  for (const { esperada } of PALABRAS_PARA_ORDENAR) {
+    for (const letra of esperada) pulsarFicha(letra);
+    fireEvent.click(screen.getByRole('button', { name: 'Comprobar respuesta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+  }
 }
 
 describe('práctica de ordenación', () => {
@@ -64,5 +91,47 @@ describe('práctica de ordenación', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Comprobar respuesta' }));
     expect(screen.getByText(/correcto/i)).toBeInTheDocument();
+  });
+
+  it('registra y muestra el XP al terminar la ronda', async () => {
+    render(<PracticaOrden modo="letras" token="token-alumno" />);
+
+    completarRonda();
+
+    await waitFor(() => expect(enviarResultadoOrden).toHaveBeenCalledTimes(1));
+    expect(enviarResultadoOrden).toHaveBeenCalledWith(
+      expect.objectContaining({
+        modo: 'letras',
+        aciertos: 4,
+        total: 4,
+        clave: expect.stringMatching(/^letras-[0-9a-f]{8}$/),
+      }),
+      'token-alumno',
+    );
+    expect(screen.getByText(/XP ganados: 60/)).toBeInTheDocument();
+    expect(screen.getByText(/Nivel: 2 · Racha: 6 · Total: 150/)).toBeInTheDocument();
+  });
+
+  it('no vuelve a pedir XP al repetir una ronda ya completada', async () => {
+    render(<PracticaOrden modo="letras" token="token-alumno" />);
+
+    completarRonda();
+    await waitFor(() => expect(enviarResultadoOrden).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Practicar de nuevo' }));
+    completarRonda();
+
+    await waitFor(() =>
+      expect(screen.getByText(/ya tenía XP registrado/i)).toBeInTheDocument(),
+    );
+    expect(enviarResultadoOrden).toHaveBeenCalledTimes(1);
+  });
+
+  it('la clave de XP no depende del orden en que lleguen los ejercicios', () => {
+    const original = claveResultadoOrden('letras', PALABRAS_PARA_ORDENAR);
+    const barajada = claveResultadoOrden('letras', [...PALABRAS_PARA_ORDENAR].reverse());
+
+    expect(original).toBe(barajada);
+    expect(original).toMatch(/^letras-[0-9a-f]{8}$/);
   });
 });

@@ -1,31 +1,79 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Boton from '../atomos/Boton';
 import BarraProgreso from '../moleculas/BarraProgreso';
 import Microfono from '../moleculas/Microfono';
 import { hablar } from '../utilidades/audio';
 import { compararRespuesta } from '../utilidades/cirilico';
-import { comprobarOrden, configuracionModo } from '../utilidades/ejerciciosOrden';
+import {
+  claveResultadoOrden,
+  comprobarOrden,
+  configuracionModo,
+} from '../utilidades/ejerciciosOrden';
+import { enviarResultadoOrden } from '../servicios/api';
 
 /**
  * Ordenar letras → palabra rusa, o palabras → oración rusa.
- * Mismo patrón que las flashcards: feedback inmediato y sin nuevas llamadas a la API.
+ * Feedback inmediato y XP real al terminar. La clave estable y el guardia local
+ * evitan sumar dos veces aunque se reintente o se reinicie la misma ronda.
  */
-export default function PracticaOrden({ modo = 'letras', tarjetas = [] }) {
+export default function PracticaOrden({ modo = 'letras', tarjetas = [], token }) {
   const config = configuracionModo(modo, { tarjetas });
   const [indice, setIndice] = useState(0);
   const [seleccion, setSeleccion] = useState([]);
   const [resultado, setResultado] = useState(null);
   const [voz, setVoz] = useState(null);
   const [avisoAudio, setAvisoAudio] = useState('');
-  const [aciertos, setAciertos] = useState(0);
+  const [corregidas, setCorregidas] = useState(() => new Set());
   const [finalizado, setFinalizado] = useState(false);
+  const [estadoXP, setEstadoXP] = useState(null);
+  const envioXPRef = useRef(false);
 
+  const aciertos = corregidas.size;
   const item = config.items[indice];
   const fichas = item
     ? item.desordenadas.map((texto, posicion) => ({ id: `${indice}-${posicion}`, texto }))
     : [];
   const seleccionIds = seleccion.map((ficha) => ficha.id);
   const disponibles = fichas.filter((ficha) => !seleccionIds.includes(ficha.id));
+  const contenidoClave = config.items.map((ejercicio) => ejercicio.esperada).join('|');
+  const clave = useMemo(
+    () => claveResultadoOrden(modo, config.items),
+    // La clave depende del contenido, no de la identidad del array recalculado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [modo, contenidoClave],
+  );
+
+  const registrarXP = useCallback(async () => {
+    if (!token || envioXPRef.current) return;
+    envioXPRef.current = true;
+    setEstadoXP({ estado: 'guardando' });
+    try {
+      const datos = await enviarResultadoOrden(
+        { modo, clave, aciertos, total: config.items.length },
+        token,
+      );
+      setEstadoXP({ estado: 'listo', datos });
+    } catch (errorApi) {
+      envioXPRef.current = false;
+      setEstadoXP({ estado: 'error', mensaje: errorApi.message });
+    }
+  }, [token, modo, clave, aciertos, config.items.length]);
+
+  useEffect(() => {
+    if (!finalizado) return;
+    if (!token) {
+      setEstadoXP({ estado: 'sin_sesion' });
+      return;
+    }
+    if (envioXPRef.current) {
+      setEstadoXP({
+        estado: 'listo',
+        datos: { xp_ganado: 0, ya_premiado: true, xp_total: null, nivel: null, racha: null },
+      });
+      return;
+    }
+    registrarXP();
+  }, [finalizado, token, registrarXP]);
 
   const agregar = (ficha) => {
     setSeleccion((anterior) => [...anterior, ficha]);
@@ -48,7 +96,10 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [] }) {
       modo,
     );
     setResultado(comparacion);
-    if (comparacion.correcta) setAciertos((valor) => valor + 1);
+    // Un índice solo puede contar una vez, aunque vuelvas a comprobar la misma ficha.
+    if (comparacion.correcta) {
+      setCorregidas((anteriores) => new Set(anteriores).add(indice));
+    }
   };
 
   const siguiente = () => {
@@ -66,8 +117,10 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [] }) {
     setResultado(null);
     setVoz(null);
     setAvisoAudio('');
-    setAciertos(0);
+    setCorregidas(new Set());
+    setEstadoXP(null);
     setFinalizado(false);
+    // envioXPRef se mantiene: replayar no puede dar XP otra vez.
   };
 
   const escuchar = () => {
@@ -86,13 +139,40 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [] }) {
   };
 
   if (finalizado) {
+    const datosXP = estadoXP?.datos;
     return (
       <section className="seccion seccion--estrecha" aria-live="polite">
-        <div className="tarjeta aviso aviso--exito" role="status">
+        <div className="tarjeta aviso aviso--exito resumen-orden" role="status">
           <h2>¡Ronda terminada!</h2>
           <p>
             Acertaste {aciertos} de {config.items.length} ejercicios de {config.titulo.toLowerCase()}.
           </p>
+          {estadoXP?.estado === 'guardando' ? <p>Registrando tu XP…</p> : null}
+          {estadoXP?.estado === 'sin_sesion' ? (
+            <p className="texto-pequeno">Inicia sesión como alumno para registrar tus XP.</p>
+          ) : null}
+          {estadoXP?.estado === 'error' ? (
+            <p className="aviso aviso--error">
+              No se pudo registrar el XP: {estadoXP.mensaje}{' '}
+              <Boton variante="fantasma" tamano="pequeno" onClick={registrarXP}>
+                Reintentar registro
+              </Boton>
+            </p>
+          ) : null}
+          {datosXP ? (
+            <>
+              <p className="resumen-orden__xp">XP ganados: {datosXP.xp_ganado ?? 0}</p>
+              <p className="texto-pequeno">
+                Nivel: {datosXP.nivel ?? '—'} · Racha: {datosXP.racha ?? '—'} · Total:{' '}
+                {datosXP.xp_total ?? '—'}
+              </p>
+              {datosXP.ya_premiado ? (
+                <p className="texto-pequeno texto-suave">
+                  Esta ronda ya tenía XP registrado; repetirla no suma puntos dos veces.
+                </p>
+              ) : null}
+            </>
+          ) : null}
           <Boton onClick={reiniciar}>Practicar de nuevo</Boton>
         </div>
       </section>
@@ -111,7 +191,7 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [] }) {
       </p>
       <BarraProgreso valor={indice} maximo={config.items.length} etiqueta="Progreso del ejercicio" />
 
-      <div className="tarjeta ejercicio">
+      <div className="tarjeta ejercicio modulo-clase modulo-clase--escritura">
         <h2 id="ordenar-titulo">{config.titulo}</h2>
         <p>
           Ordena las {config.etiqueta} para formar <strong>{item.pista}</strong> en ruso.
@@ -171,7 +251,7 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [] }) {
           ))}
         </div>
 
-        <div className="fila-acciones">
+        <div className="fila-acciones teclado-acciones">
           <Boton onClick={comprobar}>Comprobar respuesta</Boton>
           <Boton variante="secundario" onClick={siguiente}>
             Siguiente

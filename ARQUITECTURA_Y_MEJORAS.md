@@ -383,6 +383,11 @@ Las migraciones están en `backend/migraciones/` y se aplican en este orden:
 | `004_lecciones_libro.sql` | `unidad_libro` y `fecha_asignada` en lecciones. |
 | `005_webhook_idempotencia.sql` | `eventos_stripe`. |
 | `006_respuestas_repaso.sql` | `respuestas_repaso` con índices por tarjeta y usuario/fecha. |
+| `007_verificacion_y_gemini.sql` | Hash/expiración de verificación en `usuarios` y `nota_gramatical` en tarjetas. |
+| `008_reinicio_sin_xp.sql` | `sin_xp` en `progreso_tarjetas` para no premiar tarjetas reiniciadas. |
+| `009_correo_verificado_por_defecto.sql` | Registro directo: correo verificado al crear la cuenta. |
+| `010_rol_admin.sql` | Amplía el `CHECK` de `rol` con `admin`. |
+| `011_resultados_orden.sql` | `resultados_orden` con clave única por alumno/modo/ejercicio: XP de ordenación idempotente. |
 
 La semilla `backend/semillas/001_datos_ejemplo.sql` crea a los 5 usuarios, 2 cursos aislados, inscripciones, lecciones, tarjetas, progreso y resultados de quiz. Al final reinicia las secuencias con `setval` para que los nuevos ids no choquen.
 
@@ -555,7 +560,7 @@ Backend: 16 suites / 80 pruebas.
 1. Levanta PostgreSQL 16 como servicio.
 2. Instala dependencias con `npm ci`.
 3. Corre auditoría y pruebas del backend.
-4. Aplica las 6 migraciones y la semilla al PostgreSQL real.
+4. Aplica las 11 migraciones y la semilla al PostgreSQL real.
 5. Comprueba el aislamiento con una consulta SQL.
 6. Instala, audita, prueba y compila el frontend con Node 22.
 

@@ -92,3 +92,10 @@ export const resultadoQuizEsquema = z.object({
   puntaje: z.number().int().min(0),
   total: z.number().int().positive(),
 });
+
+export const resultadoOrdenEsquema = z.object({
+  modo: z.enum(['letras', 'palabras']),
+  clave: z.string().trim().min(3).max(200),
+  aciertos: z.number().int().min(0),
+  total: z.number().int().positive().max(20),
+});

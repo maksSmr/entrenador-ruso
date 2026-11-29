@@ -57,7 +57,7 @@ Para un evaluador que hace clic, es una función secundaria incompleta, no un cr
 | SEO básico y metadatos | SÍ | `DocumentoTitulo` en las 18 páginas (título + meta descripción) |
 | Node.js / Express | SÍ | `server.js`, `app.js`, rutas y middlewares |
 | Formularios GET/POST | SÍ | alta, login, cursos, lecciones, tarjetas, quiz, repaso |
-| Base de datos | SÍ | PostgreSQL en Neon, 7 migraciones + semilla |
+| Base de datos | SÍ | PostgreSQL en Neon, 11 migraciones + semilla |
 | CRUD completo | SÍ | cursos, lecciones, tarjetas, inscripciones |
 | API REST y autenticación JWT | SÍ | JWT + bcrypt + roles + 404 multi-tenant |
 | Deploy / hosting | **NO** | Solo existe `GUIA_DESPLIEGUE.md`; no hay URL pública desplegada |

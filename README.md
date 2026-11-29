@@ -22,12 +22,12 @@ Plataforma web en **español** para que cualquier maestro de idiomas cree cursos
 
 ```text
 backend/
-  migraciones/   001..006 (esquema, verificación, ruso, libro, webhooks, respuestas)
-  semillas/      datos de ejemplo (2 maestros aislados)
+  migraciones/   001..011 (esquema, verificación, ruso, libro, webhooks, respuestas, racha, admin, XP de orden)
+  semillas/      datos de ejemplo (2 maestros aislados; admin de demo no automático)
   src/
     config/      entorno, baseDatos, planes
     middlewares/ token, rol, pertenencia, límites, validación, errores, CSV
-    rutas/       auth, cursos, inscripciones, lecciones, tarjetas, repaso, quiz, panel, suscripción, webhook
+    rutas/       auth, cursos, inscripciones, lecciones, tarjetas, repaso, quiz, orden, panel, suscripción, webhook
     controladores/ capa delgada
     servicios/   lógica de negocio y SQL
     utilidades/  esquemas, tokens, correo, Leitner, racha, quiz, CSV, cirilico...
@@ -56,8 +56,15 @@ psql "$DATABASE_URL" -f backend/migraciones/003_herramientas_ruso.sql
 psql "$DATABASE_URL" -f backend/migraciones/004_lecciones_libro.sql
 psql "$DATABASE_URL" -f backend/migraciones/005_webhook_idempotencia.sql
 psql "$DATABASE_URL" -f backend/migraciones/006_respuestas_repaso.sql
+psql "$DATABASE_URL" -f backend/migraciones/007_verificacion_y_gemini.sql
+psql "$DATABASE_URL" -f backend/migraciones/008_reinicio_sin_xp.sql
+psql "$DATABASE_URL" -f backend/migraciones/009_correo_verificado_por_defecto.sql
+psql "$DATABASE_URL" -f backend/migraciones/010_rol_admin.sql
+psql "$DATABASE_URL" -f backend/migraciones/011_resultados_orden.sql
 psql "$DATABASE_URL" -f backend/semillas/001_datos_ejemplo.sql
 ```
+
+Las migraciones `007` a `011` son idempotentes. La `011` crea `resultados_orden` con una clave única por alumno, modo y ejercicio: así «Ordenar letras/palabras» da XP real una sola vez, aunque se reintente.
 
 ### 2. Variables de entorno
 

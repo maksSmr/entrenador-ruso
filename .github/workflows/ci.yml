@@ -63,6 +63,10 @@ jobs:
             backend/migraciones/005_webhook_idempotencia.sql \
             backend/migraciones/006_respuestas_repaso.sql \
             backend/migraciones/007_verificacion_y_gemini.sql \
+            backend/migraciones/008_reinicio_sin_xp.sql \
+            backend/migraciones/009_correo_verificado_por_defecto.sql \
+            backend/migraciones/010_rol_admin.sql \
+            backend/migraciones/011_resultados_orden.sql \
             backend/semillas/001_datos_ejemplo.sql
           do
             echo "Aplicando $archivo"

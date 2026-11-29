@@ -37,10 +37,15 @@ describe('Bases del idioma', () => {
     );
   });
 
-  it('muestra la palabra base en su marco y cae a ejemplos sin tarjetas', () => {
+  it('muestra una sola palabra acentuada y cae a ejemplos sin tarjetas', () => {
     renderBases();
 
-    expect(screen.getByText('привет')).toHaveClass('palabra-marco');
+    const resultado = screen.getByText((contenido, elemento) =>
+      Boolean(elemento?.classList?.contains('resultado-acento')),
+    );
+    expect(resultado).toHaveTextContent('приве́т');
+    expect(document.querySelectorAll('.resultado-acento')).toHaveLength(1);
+    expect(document.querySelector('.palabra-marco')).toBeNull();
     expect(screen.getByText(/ejemplos del curso base/i)).toBeInTheDocument();
     expect(screen.getByText('Здравствуйте!')).toBeInTheDocument();
   });

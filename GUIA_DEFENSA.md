@@ -14,7 +14,7 @@
 | Git | Historial del repo, `.gitignore`, commits por tanda (ver `PLAN.md`) |
 | Node.js | `backend/src/server.js`, `backend/package.json` (`type: module`, scripts) |
 | Express | `backend/src/app.js`, `backend/src/rutas/*.js`, middlewares de token/rol/pertenencia |
-| SQL | `backend/migraciones/001...006`, `backend/semillas/001_datos_ejemplo.sql`, consultas en `backend/src/servicios/*.js` |
+| SQL | `backend/migraciones/001...011`, `backend/semillas/001_datos_ejemplo.sql`, consultas en `backend/src/servicios/*.js` |
 | JWT y roles | `backend/src/middlewares/verificarToken.js`, `exigirRol.js`, `backend/src/servicios/autenticacion.servicio.js` |
 | Seguridad | bcrypt, SHA-256, Zod, rate limit, CORS, webhook firmado, aislamiento multi-tenant |
 | Deploy | `GUIA_DESPLIEGUE.md`, `.github/workflows/ci.yml`, variables de entorno de Render/Vercel/Neon |

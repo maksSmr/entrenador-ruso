@@ -10,10 +10,24 @@ import { ejemplosDesdeTarjetas, ejerciciosDesdeTarjetas } from '../utilidades/ej
 import useMaterialClase from '../hooks/useMaterialClase';
 
 const GRUPOS = [
-  { titulo: 'Se parecen al español', letras: ['А', 'К', 'М', 'О', 'Т'] },
-  { titulo: 'Falsas amigas', letras: ['В', 'Н', 'Р', 'С', 'У', 'Х'] },
-  { titulo: 'Nuevas', letras: ['Б', 'Г', 'Д', 'Ж', 'З', 'И', 'Й', 'Л', 'П', 'Ф', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ', 'Ы', 'Ь', 'Э', 'Ю', 'Я'] },
+  {
+    titulo: 'Se parecen al español',
+    tono: 'esmeralda',
+    letras: ['А', 'К', 'М', 'О', 'Т'],
+  },
+  {
+    titulo: 'Falsas amigas',
+    tono: 'ambar',
+    letras: ['В', 'Н', 'Р', 'С', 'У', 'Х'],
+  },
+  {
+    titulo: 'Nuevas',
+    tono: 'indigo',
+    letras: ['Б', 'Г', 'Д', 'Ж', 'З', 'И', 'Й', 'Л', 'П', 'Ф', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ', 'Ы', 'Ь', 'Э', 'Ю', 'Я'],
+  },
 ];
+
+const VOCALES_CIRILICAS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
 
 const PALABRAS_EJERCICIO = [
   { esperada: 'мама', pista: 'mamá' },
@@ -109,14 +123,17 @@ export default function HerramientasRuso() {
           <h2 id="alfabeto-titulo">Entrenador del alfabeto (33 letras)</h2>
           <div className="rejilla-tres">
             {GRUPOS.map((grupo) => (
-              <article className="tarjeta" key={grupo.titulo}>
+              <article
+                className={`tarjeta grupo-letras grupo-letras--${grupo.tono}`}
+                key={grupo.titulo}
+              >
                 <h3>{grupo.titulo}</h3>
                 <div className="letras">
                   {grupo.letras.map((letraGrupo) => (
                     <button
                       key={letraGrupo}
                       type="button"
-                      className="letra"
+                      className={`letra letra--${grupo.tono}`}
                       aria-label={`Escuchar la letra ${letraGrupo}`}
                       onClick={() => escuchar(letraGrupo)}
                     >
@@ -131,12 +148,16 @@ export default function HerramientasRuso() {
             Nota: Е y Ё se trabajan en el módulo de acento tónico; Ё siempre lleva la tilde.
           </p>
 
-          <div className="tarjeta ejercicio">
+          <div className="tarjeta ejercicio modulo-clase modulo-clase--pronunciacion">
             <h3>Ejercicio: letra → sonido</h3>
             <p>
               ¿Cómo se llama la letra <strong lang="ru">{letra.letra}</strong>?
             </p>
-            <div className="fila-acciones" role="group" aria-label="Opciones de nombre de la letra">
+            <div
+              className="fila-acciones opciones-tactiles"
+              role="group"
+              aria-label="Opciones de nombre de la letra"
+            >
               {opcionesLetra.map((opcion, indice) => (
                 <Boton
                   key={`${opcion.letra}-${indice}`}
@@ -169,7 +190,7 @@ export default function HerramientasRuso() {
 
         <section aria-labelledby="acento-titulo" className="seccion">
           <h2 id="acento-titulo">Calculadora de acento tónico</h2>
-          <div className="tarjeta ejercicio">
+          <div className="tarjeta ejercicio modulo-clase modulo-clase--acento">
             <Campo id="acento-palabra" etiqueta="Palabra en ruso" valor={palabraAcento} onChange={setPalabraAcento} />
             <div className="campo">
               <label htmlFor="acento-posicion">Vocal que lleva el acento</label>
@@ -185,22 +206,22 @@ export default function HerramientasRuso() {
                 ))}
               </select>
             </div>
-            {palabraAcento ? (
-              <>
-                <p className="texto-pequeno texto-suave">Palabra base</p>
-                <p className="palabra-marco" lang="ru">
-                  {palabraAcento}
-                </p>
-              </>
-            ) : null}
-            <p
-              className="resultado-acento"
-              lang="ru"
-              aria-label={`Palabra con acento tónico: ${marcarAcento(palabraAcento, posicionAcento)}. El acento se marca con un agudo sobre la vocal ${posicionAcento}.`}
+            <div className="acento-resultado">
+              <span className="etiqueta-pequena">Palabra con acento</span>
+              <p
+                className="resultado-acento"
+                lang="ru"
+                aria-label={`Palabra con acento tónico: ${marcarAcento(palabraAcento, posicionAcento)}. El acento se marca con un agudo sobre la vocal ${posicionAcento}.`}
+              >
+                {marcarAcento(palabraAcento, posicionAcento)}
+              </p>
+            </div>
+            <Boton
+              variante="fantasma"
+              tamano="pequeno"
+              className="boton--escuchar"
+              onClick={() => escuchar(marcarAcento(palabraAcento, posicionAcento))}
             >
-              {marcarAcento(palabraAcento, posicionAcento)}
-            </p>
-            <Boton variante="secundario" tamano="pequeno" onClick={() => escuchar(marcarAcento(palabraAcento, posicionAcento))}>
               <span aria-hidden="true">🔊</span> Escuchar acento
             </Boton>
           </div>
@@ -208,7 +229,7 @@ export default function HerramientasRuso() {
 
         <section aria-labelledby="teclado-titulo" className="seccion">
           <h2 id="teclado-titulo">Escribe con el teclado cirílico</h2>
-          <div className="tarjeta ejercicio">
+          <div className="tarjeta ejercicio modulo-clase modulo-clase--escritura">
             <h3>Ejercicio: formar palabras</h3>
             <p>
               Escribe <strong>{palabraActual.pista}</strong> en ruso.
@@ -231,7 +252,7 @@ export default function HerramientasRuso() {
                     <button
                       key={caracter}
                       type="button"
-                      className="tecla"
+                      className={`tecla ${VOCALES_CIRILICAS.has(caracter) ? 'tecla--vocal' : ''}`.trim()}
                       aria-label={`Escribir ${caracter}`}
                       onClick={() => escribir(caracter)}
                     >
@@ -249,7 +270,7 @@ export default function HerramientasRuso() {
                 </div>
               ))}
             </div>
-            <div className="fila-acciones">
+            <div className="fila-acciones teclado-acciones">
               <Boton onClick={comprobar}>Comprobar respuesta</Boton>
               <Boton
                 variante="secundario"
@@ -282,12 +303,13 @@ export default function HerramientasRuso() {
                   <p className="ejemplo-ruso" lang="ru">
                     {frase.ruso}
                   </p>
-                  <p className="texto-suave">{frase.transliteracion}</p>
+                  <p className="frase__transliteracion">{frase.transliteracion}</p>
                   <p className="texto-pequeno">{frase.espanol}</p>
                 </div>
                 <Boton
                   variante="fantasma"
                   tamano="pequeno"
+                  className="boton--escuchar"
                   aria-label={`Escuchar la frase ${frase.ruso}`}
                   onClick={() => escuchar(frase.ruso)}
                 >

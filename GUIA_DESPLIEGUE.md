@@ -4,7 +4,7 @@
 
 1. Crea un proyecto. Elige la región más cercana.
 2. Copia el **connection string** (en Neon: *Connection string* → *Pooled*; en Supabase: *Settings → Database → Connection string*).
-3. En el SQL Editor ejecuta, **en este orden**, los archivos de `backend/migraciones/001...006` y luego `backend/semillas/001_datos_ejemplo.sql`.
+3. En el SQL Editor ejecuta, **en este orden**, los archivos de `backend/migraciones/001...011` y luego `backend/semillas/001_datos_ejemplo.sql`. La `011` crea `resultados_orden` para dar XP una sola vez en «Ordenar letras/palabras».
 4. Guarda el connection string como secreto `DATABASE_URL`. Usa `DB_SSL=true`.
 
 > Para desarrollo local con PostgreSQL instalado: `DB_SSL=false` y una URL tipo `postgresql://postgres:TU_CLAVE@localhost:5432/entrenador_ruso`.

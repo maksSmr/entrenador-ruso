@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Boton from '../atomos/Boton';
+import { detenerAudio } from '../utilidades/audio';
 import {
   crearReconocedor,
   mensajeErrorVoz,
@@ -7,11 +8,15 @@ import {
   esContextoSeguro,
   estaEnLinea,
   esReintentable,
+  textoDelResultado,
+  comprobarPermisoMicrofono,
 } from '../utilidades/reconocimientoVoz';
 
 /**
- * Micrófono reutilizable. No lanza excepciones al usuario: siempre deja un
- * mensaje accesible y distingue «sin red» de «el servicio de voz falló».
+ * Micrófono reutilizable. Cubre todo el ciclo del Web Speech API
+ * (onstart/onaudiostart/onsoundstart/onspeechstart/onresult/onerror/onend),
+ * vigila que no se quede «escuchando» para siempre y nunca lanza excepciones
+ * al usuario: siempre deja un mensaje accesible y una salida por teclado.
  */
 export default function Microfono({
   idioma = 'ru-RU',
@@ -26,12 +31,42 @@ export default function Microfono({
   const reconocedorRef = useRef(null);
   const reintentosRef = useRef(0);
   const errorPendienteRef = useRef(null);
-  const temporizadorRef = useRef(null);
+  const temporizadoresRef = useRef([]);
+  const sesionRef = useRef(0);
+  const ocupadoRef = useRef(false);
+  const iniciadoRef = useRef(false);
+  const resultadoRef = useRef(false);
   const nombreIdioma = idioma === 'ru-RU' ? 'ruso' : idioma;
+
+  const limpiarTemporizadores = () => {
+    temporizadoresRef.current.forEach((temporizador) => clearTimeout(temporizador));
+    temporizadoresRef.current = [];
+  };
+
+  const programar = (funcion, milisegundos) => {
+    temporizadoresRef.current.push(setTimeout(funcion, milisegundos));
+  };
+
+  const detenerSesion = ({ abortar = true } = {}) => {
+    sesionRef.current += 1;
+    ocupadoRef.current = false;
+    iniciadoRef.current = false;
+    resultadoRef.current = false;
+    limpiarTemporizadores();
+    if (abortar) {
+      try {
+        reconocedorRef.current?.abort?.();
+      } catch {
+        // El navegador ya cerró el reconocedor.
+      }
+    }
+    reconocedorRef.current = null;
+    setEscuchando(false);
+  };
 
   useEffect(
     () => () => {
-      if (temporizadorRef.current) clearTimeout(temporizadorRef.current);
+      limpiarTemporizadores();
       try {
         reconocedorRef.current?.abort?.();
       } catch {
@@ -43,12 +78,134 @@ export default function Microfono({
 
   const notarError = (texto, codigo) => {
     errorPendienteRef.current = null;
+    detenerSesion();
     setMensaje(texto);
-    setEscuchando(false);
     onError?.(texto, codigo);
   };
 
+  const iniciar = ({ reintento = false } = {}) => {
+    detenerSesion();
+    const idSesion = sesionRef.current;
+    const esActual = () => sesionRef.current === idSesion;
+    ocupadoRef.current = true;
+    setEscuchando(true);
+
+    const { reconocedor, motivo } = crearReconocedor({ idioma });
+    if (!reconocedor) {
+      const texto = MENSAJES_VOZ[motivo] || MENSAJES_VOZ.no_disponible;
+      notarError(texto, motivo);
+      return;
+    }
+
+    reconocedorRef.current = reconocedor;
+
+    reconocedor.onstart = () => {
+      if (!esActual()) return;
+      iniciadoRef.current = true;
+      setEscuchando(true);
+      setMensaje(MENSAJES_VOZ.iniciado);
+    };
+
+    reconocedor.onaudiostart = () => {
+      if (!esActual()) return;
+      iniciadoRef.current = true;
+      setMensaje(MENSAJES_VOZ.preparando);
+    };
+
+    reconocedor.onsoundstart = () => {
+      if (esActual()) setMensaje(MENSAJES_VOZ.sonido);
+    };
+
+    reconocedor.onspeechstart = () => {
+      if (esActual()) setMensaje(MENSAJES_VOZ.sonido);
+    };
+
+    reconocedor.onresult = (evento) => {
+      if (!esActual()) return;
+      errorPendienteRef.current = null;
+      const texto = textoDelResultado(evento);
+      if (!texto) {
+        notarError(MENSAJES_VOZ.sin_resultado, 'sin_resultado');
+        return;
+      }
+      limpiarTemporizadores();
+      resultadoRef.current = true;
+      setTranscripcion(texto);
+      setMensaje(`Te escuchamos: ${texto}`);
+      onResultado?.(texto);
+    };
+
+    reconocedor.onerror = (evento) => {
+      if (!esActual()) return;
+      const codigo = evento?.error || evento?.name;
+      const puedeReintentar =
+        esReintentable(evento) &&
+        reintentosRef.current < 1 &&
+        estaEnLinea() &&
+        esContextoSeguro();
+
+      if (puedeReintentar) {
+        reintentosRef.current += 1;
+        errorPendienteRef.current = evento;
+        limpiarTemporizadores();
+        setMensaje(MENSAJES_VOZ.reintentando);
+        // Si el navegador no dispara onend, reintentamos igualmente.
+        programar(() => {
+          if (!esActual() || !errorPendienteRef.current) return;
+          errorPendienteRef.current = null;
+          iniciar({ reintento: true });
+        }, 500);
+        return;
+      }
+
+      notarError(mensajeErrorVoz(evento), codigo);
+    };
+
+    reconocedor.onend = () => {
+      if (!esActual()) return;
+      if (errorPendienteRef.current) {
+        limpiarTemporizadores();
+        errorPendienteRef.current = null;
+        iniciar({ reintento: true });
+        return;
+      }
+      if (!resultadoRef.current) {
+        notarError(MENSAJES_VOZ.sin_resultado, 'sin_resultado');
+        return;
+      }
+      detenerSesion({ abortar: false });
+    };
+
+    // Vigilantes: sin onstart o sin voz, la interfaz deja de esperar y explica qué pasó.
+    programar(() => {
+      if (!esActual() || errorPendienteRef.current || iniciadoRef.current) return;
+      notarError(MENSAJES_VOZ.no_disponible, 'no_disponible');
+    }, 4000);
+
+    programar(() => {
+      if (!esActual() || errorPendienteRef.current || resultadoRef.current) return;
+      setMensaje(MENSAJES_VOZ.sin_resultado);
+      try {
+        reconocedor.stop?.();
+      } catch {
+        notarError(MENSAJES_VOZ.sin_resultado, 'sin_resultado');
+      }
+    }, 9000);
+
+    programar(() => {
+      if (!esActual() || errorPendienteRef.current || resultadoRef.current) return;
+      notarError(MENSAJES_VOZ.sin_resultado, 'sin_resultado');
+    }, 12000);
+
+    try {
+      reconocedor.start();
+    } catch {
+      notarError(MENSAJES_VOZ.no_disponible, 'no_disponible');
+    }
+  };
+
   const escuchar = ({ reintento = false } = {}) => {
+    if (ocupadoRef.current && !reintento) return;
     errorPendienteRef.current = null;
     if (!reintento) {
       reintentosRef.current = 0;
@@ -64,69 +221,36 @@ export default function Microfono({
       notarError(MENSAJES_VOZ.sin_red, 'network');
       return;
     }
-
-    const { reconocedor, motivo } = crearReconocedor({ idioma });
-    if (!reconocedor) {
-      const texto = MENSAJES_VOZ[motivo] || MENSAJES_VOZ.no_disponible;
-      notarError(texto, motivo);
+    const Constructor = typeof window !== 'undefined'
+      ? window.SpeechRecognition || window.webkitSpeechRecognition
+      : null;
+    if (!Constructor) {
+      notarError(MENSAJES_VOZ.no_soportado, 'no_soportado');
       return;
     }
 
-    reconocedorRef.current = reconocedor;
+    // La síntesis del botón «Escuchar» puede contaminar el reconocimiento.
+    detenerAudio();
 
-    reconocedor.onresult = (evento) => {
-      errorPendienteRef.current = null;
-      const texto = evento.results?.[0]?.[0]?.transcript?.trim() || '';
-      if (!texto) {
-        notarError(MENSAJES_VOZ.sin_resultado, 'sin_resultado');
-        return;
-      }
-      setTranscripcion(texto);
-      setMensaje(`Te escuchamos: ${texto}`);
-      onResultado?.(texto);
-    };
-
-    reconocedor.onerror = (evento) => {
-      const codigo = evento?.error || evento?.name;
-      const puedeReintentar =
-        esReintentable(evento) &&
-        reintentosRef.current < 1 &&
-        estaEnLinea() &&
-        esContextoSeguro();
-
-      if (puedeReintentar) {
-        reintentosRef.current += 1;
-        errorPendienteRef.current = evento;
-        setMensaje(MENSAJES_VOZ.reintentando);
-        // Si el navegador no dispara onend, reintentamos igualmente.
-        temporizadorRef.current = setTimeout(() => {
-          if (errorPendienteRef.current) {
-            errorPendienteRef.current = null;
-            escuchar({ reintento: true });
-          }
-        }, 500);
-        return;
-      }
-
-      notarError(mensajeErrorVoz(evento), codigo);
-    };
-
-    reconocedor.onend = () => {
-      if (errorPendienteRef.current) {
-        if (temporizadorRef.current) clearTimeout(temporizadorRef.current);
-        errorPendienteRef.current = null;
-        escuchar({ reintento: true });
-        return;
-      }
-      setEscuchando(false);
-    };
-
-    try {
-      reconocedor.start();
+    const permiso = comprobarPermisoMicrofono();
+    if (permiso && typeof permiso.then === 'function') {
+      ocupadoRef.current = true;
       setEscuchando(true);
-    } catch {
-      notarError(MENSAJES_VOZ.no_disponible, 'no_disponible');
+      setMensaje(MENSAJES_VOZ.preparando);
+      permiso.then((estado) => {
+        if (!estado.ok) {
+          notarError(estado.mensaje, estado.codigo);
+          return;
+        }
+        iniciar({ reintento });
+      });
+      return;
     }
+    if (!permiso.ok) {
+      notarError(permiso.mensaje, permiso.codigo);
+      return;
+    }
+    iniciar({ reintento });
   };
 
   return (
