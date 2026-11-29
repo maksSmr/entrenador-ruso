@@ -28,14 +28,13 @@ export default function FormularioRegistro({ tipo = 'maestro' }) {
     try {
       const respuesta = await registrar(datos, tipo);
       if (respuesta?.token) {
-        // El backend ya devuelve JWT: entramos directos en el panel del rol.
+        // Alta directa: el backend devuelve JWT y entramos sin verificar correo.
         const destino = tipo === 'alumno' || respuesta.usuario?.rol === 'alumno'
           ? '/panel-alumno'
           : '/panel-maestro';
         navegar(destino, { replace: true });
       } else {
-        // Compatibilidad con un backend antiguo que aún pidiera verificación.
-        navegar(`/revisar-correo?email=${encodeURIComponent(datos.email)}`, { replace: true });
+        setError('La cuenta se creó, pero no recibimos la sesión. Intenta entrar con tu contraseña.');
       }
     } catch (errorApi) {
       setError(

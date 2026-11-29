@@ -61,6 +61,7 @@ describe('registro directo sin verificación de correo', () => {
     await completarRegistro(usuario, 'maestro');
 
     expect(await screen.findByText('Panel del maestro')).toBeInTheDocument();
+    expect(screen.queryByText(/revisa tu correo/i)).not.toBeInTheDocument();
     expect(mockRegistrar).toHaveBeenCalledWith(
       expect.objectContaining({ email: 'nueva@ejemplo.es' }),
       'maestro',

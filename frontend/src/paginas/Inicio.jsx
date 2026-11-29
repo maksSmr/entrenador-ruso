@@ -61,14 +61,14 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="seccion" aria-labelledby="herramientas-titulo">
-        <h2 id="herramientas-titulo">Pensado para el cirílico</h2>
+      <section className="seccion" aria-labelledby="bases-titulo">
+        <h2 id="bases-titulo">Pensado para el cirílico</h2>
         <div className="rejilla-dos">
           <article className="tarjeta">
             <h3>Entrenador del alfabeto</h3>
             <p> Las 33 letras agrupadas por dificultad, acento tónico y teclado cirílico en pantalla.</p>
-            <Link className="enlace-boton" to="/herramientas/ruso">
-              Abrir herramientas
+            <Link className="enlace-boton" to="/bases/ruso">
+              Abrir bases del idioma
             </Link>
           </article>
           <article className="tarjeta">

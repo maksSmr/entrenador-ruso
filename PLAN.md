@@ -73,7 +73,7 @@ Fuente: `INSTRUCCIONES_COMPLETAS.md`. Este archivo es el tablero de avance: se m
 - [x] Vite 7 + Router 7 + contexto de auth + rutas protegidas + `api.js`
 - [x] Atomic Design (átomos, moléculas, organismos, páginas)
 - [x] Páginas públicas, panel maestro, pantallas alumno, verificación de correo
-- [x] Herramientas de ruso (alfabeto, acento, teclado cirílico, frases)
+- [x] Bases del idioma (alfabeto, acento, teclado cirílico, frases)
 - [x] Diseño responsive, accesibilidad y estados de carga/error
 - [x] 14 pruebas RTL/Jest en verde y build de producción correcto
 

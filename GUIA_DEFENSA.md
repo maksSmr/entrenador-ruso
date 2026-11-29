@@ -29,7 +29,7 @@
 1. Portada con el botón «Crea tu curso gratis» y las 3 tarjetas de «Cómo funciona».
 2. Panel del maestro con métricas y la lista de cursos con su código de invitación.
 3. Editor de lección con el CSV cargado y el resumen `importadas / omitidas`.
-4. Herramientas de ruso: alfabeto agrupado y teclado cirílico en pantalla.
+4. Bases del idioma: alfabeto agrupado y teclado cirílico en pantalla.
 5. Repaso: tarjeta volteada con ejemplo, transliteración y acento tónico.
 6. Quiz con retroalimentación y XP ganado.
 7. `/mi-plan` con uso frente a límites y botón a Stripe Checkout (modo prueba).

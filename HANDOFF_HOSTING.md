@@ -86,7 +86,7 @@ Si el repo ya existe en GitHub, omite la creación y usa su URL. Si `git remote 
 
 ### Paso 1 — Base de datos
 
-La BD Neon ya está lista con datos y con la migración `007` aplicada. No hay que crear otra. Si se crea una nueva, ejecutar en el SQL Editor **en orden** los archivos `backend/migraciones/001` a `007` y después `backend/semillas/001_datos_ejemplo.sql`. Copiar el connection string **pooled** como `DATABASE_URL`.
+La BD Neon puede estar detrás de la migración `007`. Antes de probar el rol admin aplica también `008` (`sin_xp`), `009` (verificado por defecto) y `010` (rol `admin`). Si se crea una BD nueva, ejecuta en orden `001` a `010` y después `backend/semillas/001_datos_ejemplo.sql`. La semilla `002_admin_ejemplo.sql` es **solo demo**: crea `admin@ejemplo.es` / `123456`; en producción promueve un correo real con `UPDATE usuarios SET rol = 'admin' WHERE email = ...`. Copiar el connection string **pooled** como `DATABASE_URL`.
 
 ### Paso 2 — Backend en Render
 
@@ -120,7 +120,7 @@ La BD Neon ya está lista con datos y con la migración `007` aplicada. No hay q
 2. Root directory: `frontend`. Framework: **Vite**. Node version: **22**.
 3. Build command: `npm run build`. Output directory: `dist`.
 4. Variable de entorno: `VITE_API_URL=https://TU-API.onrender.com`.
-5. Desplegar y comprobar que `/login` y `/herramientas/ruso` cargan sin pantalla en blanco.
+5. Desplegar y comprobar que `/login` y `/bases/ruso` cargan sin pantalla en blanco (el alias `/herramientas/ruso` sigue vivo).
 6. Volver a Render, poner `FRONTEND_URL=https://TU-FRONTEND.vercel.app` y reiniciar el servicio.
 
 ### Paso 4 — Stripe (opcional pero suma puntos)
@@ -159,7 +159,8 @@ Invoke-RestMethod https://TU-API.onrender.com/salud
 https://TU-FRONTEND.vercel.app/                       # portada
 https://TU-FRONTEND.vercel.app/login                  # login
 https://TU-FRONTEND.vercel.app/registro-alumno        # registro con RUSO123
-https://TU-FRONTEND.vercel.app/herramientas/ruso      # cirílico y audio
+https://TU-FRONTEND.vercel.app/bases/ruso             # cirílico y audio
+https://TU-FRONTEND.vercel.app/panel-admin            # solo rol admin
 https://TU-API.onrender.com/auth/yo                   # sin token -> 401 esperado
 ```
 
@@ -168,7 +169,7 @@ Checklist:
 - [ ] `git remote -v` muestra el repo y `git status` está limpio.
 - [ ] `/salud` responde en la URL pública.
 - [ ] Login con `ana@ejemplo.es` / `123456` entra y muestra el panel de maestro.
-- [ ] Registro de alumno con `RUSO123` funciona y el correo de verificación llega (o se simula).
+- [ ] Registro de alumno con `RUSO123` funciona y entra al panel sin correos de verificación.
 - [ ] Quiz y repaso guardan XP/racha en Neon.
 - [ ] `FRONTEND_URL` coincide con la URL real de Vercel.
 - [ ] Actions en verde.

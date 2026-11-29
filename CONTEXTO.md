@@ -7,15 +7,15 @@
 Plataforma SaaS para **maestros de idiomas**. El maestro se registra, crea cursos, sube lecciones y tarjetas, e invita a sus alumnos con un código. Los alumnos practican con flashcards, quizzes, audio y repaso espaciado (Leitner de 5 cajas), y ganan XP y racha diaria.
 
 - Empieza centrada en **ruso para hispanohablantes**, pero sirve para cualquier idioma: el campo principal se llama **`palabra`**, no `ruso`.
-- Herramientas específicas del cirílico: entrenador del alfabeto, acento tónico, teclado cirílico en pantalla y frases de ejemplo.
+- Bases del idioma: entrenador del alfabeto, acento tónico, teclado cirílico en pantalla y frases de ejemplo.
 - Lecciones ligadas a las unidades del libro de texto del maestro.
 - **Interfaz en español**.
 - Planes **gratis** y **pro** con límites.
-- Confirmación de correo obligatoria antes de entrar.
+- Alta directa: la cuenta nace verificada y recibe JWT en el registro; no hay correo de confirmación.
 
 ## 2. Stack
 
-Node.js + Express (API REST) · PostgreSQL (Supabase/Neon) · JWT con roles `maestro`/`alumno` · React + Vite + React Router · Jest + React Testing Library · GitHub Actions · Resend (correo) · Stripe modo prueba. Todo en planes gratuitos.
+Node.js + Express (API REST) · PostgreSQL (Supabase/Neon) · JWT con roles `admin`/`maestro`/`alumno` · React + Vite + React Router · Jest + React Testing Library · GitHub Actions · Resend (solo restablecer contraseña) · Stripe modo prueba. Todo en planes gratuitos.
 
 ## 3. Reglas
 
@@ -79,10 +79,10 @@ Cada curso pertenece a un maestro; cada alumno se inscribe mediante código; cad
 Ver `PLAN.md` para el tablero completo. Estado actual:
 
 - **Tandas 1 a 10 terminadas** (documentación, SQL, autenticación, cursos, lecciones/tarjetas/CSV, planes, Leitner, quiz/XP/racha, Stripe, frontend, pruebas y CI/CD).
-- Backend: **52 pruebas Jest en verde** (13 suites). Frontend: **14 pruebas RTL/Jest en verde** (5 suites) y build de producción correcto.
+- Backend: **80 pruebas Jest en verde** (16 suites). Frontend: **47 pruebas RTL/Jest en verde** (17 suites) y build de producción correcto.
 - `npm audit` sin vulnerabilidades en backend y frontend (se actualizó a Vite 7 y React Router 7).
 - CI/CD, README y guías de despliegue, pruebas manuales, accesibilidad y defensa ya escritos.
-- Rutas exactas del spec implementadas (`/precios`, `/registro-maestro`, `/panel`, `/maestro`, `/maestro/curso/:id`, `/maestro/plan`, `/herramientas/ruso`, etc.) con alias de compatibilidad.
+- Rutas del spec implementadas (`/precios`, `/registro-maestro`, `/panel`, `/maestro`, `/maestro/curso/:id`, `/maestro/plan`, `/bases/ruso`, etc.) con alias de compatibilidad (`/herramientas/ruso`). Añadidas `/estudiar/flashcards`, `/estudiar/ordenar-letras`, `/estudiar/ordenar-palabras` y `/panel-admin`.
 - Sin commits ni secretos reales: todo queda listo para revisar y hacer el primer commit.
 
 ## 7. Decisiones tomadas

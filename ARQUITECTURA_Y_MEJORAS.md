@@ -440,14 +440,14 @@ Luego hay funciones por recurso: `login`, `registrarMaestro`, `listarCursos`, `c
 |---|---|---|
 | `/` | Inicio | Portada con llamada a la acción y cómo funciona. |
 | `/precios` | Precios | Explica gratis vs pro. |
-| `/login` | Login | Formulario con errores de campos vacíos, credenciales y correo no verificado. |
+| `/login` | Login | Formulario con errores de campos vacíos y credenciales inválidas. |
 | `/registro-maestro` | RegistroMaestro | Alta de maestro. |
 | `/registro-alumno` | RegistroAlumno | Alta con código de invitación. |
 | `/verificar-correo` | VerificarCorreo | Compatibilidad: lee `?token=`, confirma y lleva al login. Ya no es obligatorio. |
 | `/revisar-correo` | RevisarCorreo | Compatibilidad con backends antiguos: correo, reenvío y acceso al login. |
 | `/olvide-contrasena` | OlvideContrasena | Pide el correo. |
 | `/restablecer-contrasena` | RestablecerContrasena | Guarda contraseña nueva. |
-| `/herramientas/ruso` | HerramientasRuso | Alfabeto, acento y teclado. |
+| `/bases/ruso` | HerramientasRuso | Bases del idioma: alfabeto, acento y teclado. Alias heredado: `/herramientas/ruso`. |
 | `/pago-exitoso` | PagoExitoso | Vuelve desde Stripe. |
 | `*` | NoEncontrado | 404 visual. |
 
@@ -455,6 +455,10 @@ Luego hay funciones por recurso: `login`, `registrarMaestro`, `listarCursos`, `c
 
 | Ruta | Página | Qué hace |
 |---|---|---|
+| `/estudiar` | Estudiar | Entrada única: flashcards, ordenar letras/palabras y cursos. |
+| `/estudiar/flashcards` | Flashcards | Tarjetas de todos los cursos con giro 3D y Leitner. |
+| `/estudiar/ordenar-letras` | OrdenarLetras | Ordena cirílico → palabra y repite con micrófono `ru-RU`. |
+| `/estudiar/ordenar-palabras` | OrdenarPalabras | Ordena palabras → oración y practica pronunciación. |
 | `/panel` | PanelAlumno | XP, racha, nivel, progreso. Tu parche evita el crash cuando `cursos` llega como número. |
 | `/curso/:id` | CursoAlumno | Lecciones publicadas del curso. |
 | `/repaso/:cursoId` | Repaso | Flashcards, giro con teclado, «Lo sabía» / «No lo sabía», resumen final, «Ver tarjetas de mis lecciones» y «Reiniciar tarjetas (sin XP)». |
@@ -473,6 +477,14 @@ Alias: `/panel-alumno`, `/cursos/:cursoId/repaso`, `/lecciones/:id/quiz`.
 | `/maestro/plan` | MaestroPlan | Uso vs límites, checkout y portal. |
 
 Alias: `/panel-maestro`, `/planes`.
+
+### Administrador
+
+| Ruta | Página | Qué hace |
+|---|---|---|
+| `/panel-admin` | AdminPanel | Métricas globales y últimas cuentas. Solo lectura; exige rol `admin` en ruta y en API (`GET /panel/admin`). |
+
+Alias: `/admin`. El alta se hace con la migración `010_rol_admin.sql` y, en demo, la semilla `002_admin_ejemplo.sql` (`admin@ejemplo.es` / `123456`). En producción, promueve un correo existente a mano; no subas la semilla.
 
 Cada página tiene **un solo `<h1>`** y usa `DocumentoTitulo` para poner `document.title` y la meta descripción.
 

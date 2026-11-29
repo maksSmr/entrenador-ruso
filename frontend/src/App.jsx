@@ -17,7 +17,7 @@ export default function App() {
           <p>© {new Date().getFullYear()} Entrenador de ruso · Hecho para maestros de idiomas.</p>
           <nav aria-label="Enlaces del pie de página">
             <Link to="/precios">Planes</Link>
-            <Link to="/herramientas/ruso">Herramientas</Link>
+            <Link to="/bases/ruso">Bases del idioma</Link>
             <Link to="/login">Entrar</Link>
           </nav>
         </div>

@@ -4,7 +4,7 @@ export const PLANES = {
     nombre: 'Gratis',
     limites: { cursos: 2, alumnos: 10 },
     precio: '0 € / mes',
-    caracteristicas: ['Hasta 2 cursos', 'Hasta 10 alumnos en total', 'Tarjetas, quizzes y repaso espaciado', 'Herramientas de ruso'],
+    caracteristicas: ['Hasta 2 cursos', 'Hasta 10 alumnos en total', 'Tarjetas, quizzes y repaso espaciado', 'Bases del idioma'],
   },
   pro: {
     nombre: 'Pro',

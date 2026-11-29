@@ -80,4 +80,27 @@ describe('RutaProtegida', () => {
     expect(screen.getByText('Panel del alumno')).toBeInTheDocument();
     mockEstado.usuario = null;
   });
+
+  it('redirige a un administrador a /panel-admin si el rol no coincide', () => {
+    mockEstado.token = 'token-de-prueba';
+    mockEstado.usuario = { rol: 'admin' };
+    render(
+      <MemoryRouter initialEntries={['/privado']}>
+        <Routes>
+          <Route path="/panel-admin" element={<p>Panel del admin</p>} />
+          <Route
+            path="/privado"
+            element={
+              <RutaProtegida rol="maestro">
+                <p>Solo maestros</p>
+              </RutaProtegida>
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Panel del admin')).toBeInTheDocument();
+    mockEstado.usuario = null;
+  });
 });

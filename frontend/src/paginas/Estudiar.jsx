@@ -34,14 +34,39 @@ export default function Estudiar() {
     <>
       <DocumentoTitulo
         titulo="Estudiar · Entrenador de ruso"
-        descripcion="Elige uno de tus cursos para practicar todas las tarjetas, ver el vocabulario y hacer quizzes."
+        descripcion="Flashcards, ordenar letras, ordenar palabras y repaso espaciado en un solo lugar."
       />
       <section className="seccion">
         <p className="eyebrow">Tu estudio</p>
         <h1>Elige un curso para practicar</h1>
         <p className="texto-suave">
-          Dentro de cada curso verás sus lecciones con tres acciones: practicar tarjetas, ver tarjetas y hacer quiz.
+          Aquí están todas tus prácticas: flashcards, ordenar letras, ordenar palabras y repaso espaciado.
+          Dentro de cada curso verás además sus lecciones y quizzes.
         </p>
+
+        <section aria-labelledby="practica-rapida-titulo" className="seccion">
+          <h2 id="practica-rapida-titulo">Práctica rápida</h2>
+          <div className="rejilla-tres">
+            <article className="tarjeta modo-practica">
+              <span className="modo-practica__icono" aria-hidden="true">🗂️</span>
+              <h3>Flashcards</h3>
+              <p>Todas tus tarjetas con audio y traducción en 3D.</p>
+              <Link className="enlace-boton" to="/estudiar/flashcards">Abrir flashcards</Link>
+            </article>
+            <article className="tarjeta modo-practica">
+              <span className="modo-practica__icono" aria-hidden="true">🔤</span>
+              <h3>Ordenar letras</h3>
+              <p>Forma palabras rusas y repite con el micrófono.</p>
+              <Link className="enlace-boton" to="/estudiar/ordenar-letras">Ordenar letras</Link>
+            </article>
+            <article className="tarjeta modo-practica">
+              <span className="modo-practica__icono" aria-hidden="true">💬</span>
+              <h3>Ordenar palabras</h3>
+              <p>Forma oraciones en ruso y practica la pronunciación.</p>
+              <Link className="enlace-boton" to="/estudiar/ordenar-palabras">Ordenar palabras</Link>
+            </article>
+          </div>
+        </section>
 
         {cargando ? <EstadoCarga mensaje="Cargando tus cursos…" /> : null}
         {error ? <EstadoError mensaje={error} onReintentar={cargar} /> : null}

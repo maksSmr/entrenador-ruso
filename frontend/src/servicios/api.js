@@ -220,6 +220,10 @@ export function panelMaestro(token) {
   return peticion('/panel/maestro', { token });
 }
 
+export function panelAdmin(token) {
+  return peticion('/panel/admin', { token });
+}
+
 export function reporteMaestro(token) {
   return peticion('/panel/maestro/reporte', { token });
 }
@@ -271,6 +275,7 @@ export default {
   reiniciarRepaso,
   panelAlumno,
   panelMaestro,
+  panelAdmin,
   reporteMaestro,
   miPlan,
   checkout,

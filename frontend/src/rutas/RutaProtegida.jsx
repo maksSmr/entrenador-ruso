@@ -18,8 +18,12 @@ export default function RutaProtegida({ children, rol }) {
   }
 
   if (rol && usuario && usuario.rol !== rol) {
-    const destino = usuario.rol === 'maestro' ? '/panel-maestro' : '/panel-alumno';
-    return <Navigate to={destino} replace />;
+    const destinos = {
+      admin: '/panel-admin',
+      maestro: '/panel-maestro',
+      alumno: '/panel-alumno',
+    };
+    return <Navigate to={destinos[usuario.rol] || '/panel-alumno'} replace />;
   }
 
   return children;

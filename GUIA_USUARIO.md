@@ -1,6 +1,6 @@
 # Cómo se vive el producto: guía para usuarios (sin técnica)
 
-Imagina que entras a la página. Ves una portada sencilla: **aprende ruso con tarjetas, repaso inteligente y quizzes**, con botones para *Iniciar sesión*, *Precios* y *Herramientas de ruso*.
+Imagina que entras a la página. Ves una portada sencilla: **aprende ruso con tarjetas, repaso inteligente y quizzes**, con botones para *Iniciar sesión*, *Precios* y *Bases del idioma*.
 
 Hay dos formas de vivirlo: eres **maestro** (creas y diriges el curso) o eres **alumno** (aprendes). Ambas están conectadas por un pequeño código de invitación.
 
@@ -115,7 +115,7 @@ Recibes retroalimentación inmediata: acierto o error, con la respuesta correcta
 - **+20 XP** si el quiz sale perfecto.
 - **+10 XP** si tu racha llega a 7, 14, 21… días.
 
-### 2.6 Herramientas de ruso
+### 2.6 Bases del idioma
 
 Una cajita de utilidades para cuando estás escribiendo:
 
@@ -123,6 +123,8 @@ Una cajita de utilidades para cuando estás escribiendo:
 - Escribes `privet` y se convierte en **привет** (teclado de transliteración o distribución ЙЦУКЕН).
 - Colocas el **acento** en la vocal correcta sin saber dónde va el carácter especial.
 - Un botón de **audio** que pronuncia la palabra con la voz de tu navegador. Si no hay voz rusa instalada, te muestra la transcripción para que no te quedes sin respuesta.
+
+Desde **Estudiar** tienes las prácticas centralizadas: **Flashcards** (todas tus tarjetas, con giro 3D y audio), **Ordenar letras** (formas palabras rusas) y **Ordenar palabras** (formas oraciones). En los dos modos nuevos puedes pulsar el **micrófono** y repetir en ruso: si el navegador no lo soporta o no das permiso, verás un mensaje claro y siempre puedes ordenar con el teclado.
 
 ### 2.7 Vuelves mañana
 
@@ -134,7 +136,7 @@ La app te recuerda justo lo que estabas a punto de olvidar. Por eso la racha eng
 
 **Lunes — Ana, la maestra.** Crea el curso «Ruso para principiantes», sube 12 tarjetas de la Unidad 1, publica la lección y comparte el código `RUSO123`.
 
-**Martes — Lucía, la alumna.** Se registra con el código, confirma su correo, repasa 8 tarjetas (acierta 7) y hace el quiz: 4 de 4. Suma 40 XP por aciertos, 20 por perfecto y sigue subiendo su racha.
+**Martes — Lucía, la alumna.** Se registra con el código y entra directamente (sin confirmar correo). Repasa 8 tarjetas (acierta 7) y hace el quiz: 4 de 4. Suma 40 XP por aciertos, 20 por perfecto y sigue subiendo su racha.
 
 **Miércoles — Ana.** Abre el reporte y ve que «спасибо» es la tarjeta más fallada. La explica en clase y le añade un ejemplo.
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import DocumentoTitulo from '../atomos/DocumentoTitulo';
 import Boton from '../atomos/Boton';
 import Campo from '../atomos/Campo';
@@ -61,14 +62,17 @@ export default function HerramientasRuso() {
   return (
     <>
       <DocumentoTitulo
-        titulo="Herramientas de ruso · Entrenador de ruso"
+        titulo="Bases del idioma · Entrenador de ruso"
         descripcion="Entrena el alfabeto cirílico, practica el acento tónico y escribe con el teclado ruso en pantalla."
       />
       <section className="seccion">
         <p className="eyebrow">Práctica de cirílico</p>
-        <h1>Herramientas de ruso</h1>
+        <h1>Bases del idioma</h1>
         <p className="texto-suave">
          Todo en español: reconoce letras, marca el acento y escribe tus respuestas con el teclado cirílico.
+        </p>
+        <p className="texto-pequeno">
+          ¿Buscas tus tarjetas? Están centralizadas en <Link to="/estudiar/flashcards">Estudiar → Flashcards</Link>.
         </p>
 
         <section aria-labelledby="alfabeto-titulo" className="seccion">

@@ -6,7 +6,14 @@ import Insignia from '../atomos/Insignia';
 export default function Encabezado() {
   const { usuario, autenticado, cerrarSesion } = useAutenticacion();
   const navegar = useNavigate();
-  const esMaestro = usuario?.rol === 'maestro';
+  const rol = usuario?.rol;
+  const esAdmin = rol === 'admin';
+  const esMaestro = rol === 'maestro';
+  const destinoPanel = esAdmin
+    ? '/panel-admin'
+    : esMaestro
+      ? '/panel-maestro'
+      : '/panel-alumno';
 
   const salir = () => {
     cerrarSesion();
@@ -30,11 +37,12 @@ export default function Encabezado() {
           <NavLink to="/" end>
             Inicio
           </NavLink>
-          <NavLink to="/herramientas/ruso">Herramientas</NavLink>
+          <NavLink to="/bases/ruso">Bases</NavLink>
           {autenticado ? (
             <>
-              <NavLink to={esMaestro ? '/panel-maestro' : '/panel-alumno'}>Mi panel</NavLink>
-              {esMaestro ? <NavLink to="/planes">Planes</NavLink> : <NavLink to="/estudiar">Estudiar</NavLink>}
+              <NavLink to={destinoPanel}>Mi panel</NavLink>
+              {esMaestro ? <NavLink to="/planes">Planes</NavLink> : null}
+              {!esMaestro && !esAdmin ? <NavLink to="/estudiar">Estudiar</NavLink> : null}
             </>
           ) : (
             <>
@@ -47,8 +55,8 @@ export default function Encabezado() {
         <div className="encabezado__usuario">
           {autenticado ? (
             <>
-              <Insignia tono={esMaestro ? 'indigo' : 'verde'}>
-                {esMaestro ? 'Maestro' : 'Alumno'}
+              <Insignia tono={esAdmin ? 'ambar' : esMaestro ? 'indigo' : 'verde'}>
+                {esAdmin ? 'Admin' : esMaestro ? 'Maestro' : 'Alumno'}
               </Insignia>
               <span className="encabezado__nombre">{usuario?.nombre || 'Mi cuenta'}</span>
               <Boton variante="secundario" tamano="pequeno" onClick={salir}>

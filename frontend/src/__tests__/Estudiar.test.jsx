@@ -39,6 +39,18 @@ describe('entrada de estudio del alumno', () => {
     expect(abrir).toHaveLength(2);
     expect(abrir[0]).toHaveAttribute('href', '/curso/11');
     expect(screen.getAllByRole('link', { name: /repasar hoy/i })[0]).toHaveAttribute('href', '/repaso/11');
+    expect(screen.getByRole('link', { name: 'Abrir flashcards' })).toHaveAttribute(
+      'href',
+      '/estudiar/flashcards',
+    );
+    expect(screen.getByRole('link', { name: 'Ordenar letras' })).toHaveAttribute(
+      'href',
+      '/estudiar/ordenar-letras',
+    );
+    expect(screen.getByRole('link', { name: 'Ordenar palabras' })).toHaveAttribute(
+      'href',
+      '/estudiar/ordenar-palabras',
+    );
   });
 
   it('invita a unirse con un código cuando no hay cursos', async () => {
@@ -57,6 +69,7 @@ describe('entrada de estudio del alumno', () => {
 
     expect(screen.getByRole('link', { name: 'Estudiar' })).toHaveAttribute('href', '/estudiar');
     expect(screen.getByRole('link', { name: 'Mi panel' })).toHaveAttribute('href', '/panel-alumno');
+    expect(screen.getByRole('link', { name: 'Bases' })).toHaveAttribute('href', '/bases/ruso');
   });
 
   it('añade un acceso al estudio desde el panel', () => {

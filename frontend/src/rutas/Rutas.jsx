@@ -14,6 +14,9 @@ import OlvideContrasena from '../paginas/OlvideContrasena';
 import RestablecerContrasena from '../paginas/RestablecerContrasena';
 import PanelAlumnoConAccesos from '../paginas/PanelAlumnoConAccesos';
 import Estudiar from '../paginas/Estudiar';
+import Flashcards from '../paginas/Flashcards';
+import OrdenarLetras from '../paginas/OrdenarLetras';
+import OrdenarPalabras from '../paginas/OrdenarPalabras';
 import CursoAlumno from '../paginas/CursoAlumno';
 import Repaso from '../paginas/Repaso';
 import Quiz from '../paginas/Quiz';
@@ -21,6 +24,7 @@ import Tarjetas from '../paginas/Tarjetas';
 import MaestroPanel from '../paginas/MaestroPanel';
 import MaestroCurso from '../paginas/MaestroCurso';
 import MaestroPlan from '../paginas/MaestroPlan';
+import AdminPanel from '../paginas/AdminPanel';
 import PagoExitoso from '../paginas/PagoExitoso';
 import Cursos from '../paginas/Cursos';
 import Lecciones from '../paginas/Lecciones';
@@ -40,6 +44,8 @@ export default function Rutas() {
       <Route path="/revisar-correo" element={<RevisarCorreo />} />
       <Route path="/olvide-contrasena" element={<OlvideContrasena />} />
       <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />
+      <Route path="/bases/ruso" element={<HerramientasRuso />} />
+      {/* Alias heredado: los enlaces antiguos siguen funcionando. */}
       <Route path="/herramientas/ruso" element={<HerramientasRuso />} />
       <Route path="/pago-exitoso" element={<PagoExitoso />} />
 
@@ -48,6 +54,30 @@ export default function Rutas() {
         element={
           <RutaPorRol rol="alumno">
             <Estudiar />
+          </RutaPorRol>
+        }
+      />
+      <Route
+        path="/estudiar/flashcards"
+        element={
+          <RutaPorRol rol="alumno">
+            <Flashcards />
+          </RutaPorRol>
+        }
+      />
+      <Route
+        path="/estudiar/ordenar-letras"
+        element={
+          <RutaPorRol rol="alumno">
+            <OrdenarLetras />
+          </RutaPorRol>
+        }
+      />
+      <Route
+        path="/estudiar/ordenar-palabras"
+        element={
+          <RutaPorRol rol="alumno">
+            <OrdenarPalabras />
           </RutaPorRol>
         }
       />
@@ -145,6 +175,23 @@ export default function Rutas() {
         element={
           <RutaPorRol rol="maestro">
             <MaestroPlan />
+          </RutaPorRol>
+        }
+      />
+
+      <Route
+        path="/admin"
+        element={
+          <RutaPorRol rol="admin">
+            <AdminPanel />
+          </RutaPorRol>
+        }
+      />
+      <Route
+        path="/panel-admin"
+        element={
+          <RutaPorRol rol="admin">
+            <AdminPanel />
           </RutaPorRol>
         }
       />

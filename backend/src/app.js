@@ -11,6 +11,7 @@ import rutasSuscripcion from './rutas/suscripcion.rutas.js';
 import rutasRepaso from './rutas/repaso.rutas.js';
 import rutasQuiz from './rutas/quiz.rutas.js';
 import rutasPanel from './rutas/panel.rutas.js';
+import rutasAdmin from './rutas/admin.rutas.js';
 import rutasWebhook from './rutas/webhook.rutas.js';
 import { noEncontrado, manejarErrores } from './middlewares/manejarErrores.js';
 
@@ -34,6 +35,7 @@ app.use('/', rutasSuscripcion);
 app.use('/', rutasRepaso);
 app.use('/', rutasQuiz);
 app.use('/', rutasPanel);
+app.use('/', rutasAdmin);
 app.use('/', rutasLecciones);
 app.use('/', rutasInscripciones);
 
