@@ -66,7 +66,7 @@ En una BD nueva, ejecuta en el SQL Editor de Neon **en este orden**:
 11. `backend/migraciones/011_resultados_orden.sql`
 12. `backend/semillas/001_datos_ejemplo.sql`
 
-La `007` es idempotente: añade `token_verificacion_hash` y `expiracion_token_verificacion` a `usuarios`, y `nota_gramatical` a `tarjetas`. La `008` también es idempotente: añade `sin_xp` a `progreso_tarjetas` para que las tarjetas reiniciadas no vuelvan a dar XP. La `011` crea `resultados_orden` con `UNIQUE (usuario_id, modo, clave_ejercicio)` para que repetir «Ordenar letras/palabras» no duplique XP.
+La `007` es idempotente: añade `token_verificacion_hash` y `expiracion_token_verificacion` a `usuarios`, y `nota_gramatical` a `tarjetas`. La `008` también es idempotente: añade `sin_xp` a `progreso_tarjetas` para que las tarjetas reiniciadas no vuelvan a dar XP. La `011` crea `resultados_orden` con `UNIQUE (usuario_id, modo, clave_ejercicio)` para que cada acierto sume 10 XP al momento y repetir «Ordenar letras/palabras» no duplique XP. El servicio también asegura la tabla si la migración no se aplicó.
 
 ## 4. Comandos en local (PowerShell)
 

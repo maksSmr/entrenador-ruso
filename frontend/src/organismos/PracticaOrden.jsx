@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import Boton from '../atomos/Boton';
 import BarraProgreso from '../moleculas/BarraProgreso';
 import { hablar } from '../utilidades/audio';
 import {
-  claveResultadoOrden,
+  claveResultadoEjercicio,
   comprobarOrden,
   configuracionModo,
 } from '../utilidades/ejerciciosOrden';
@@ -11,8 +11,8 @@ import { enviarResultadoOrden } from '../servicios/api';
 
 /**
  * Ordenar letras → palabra rusa, o palabras → oración rusa.
- * Feedback inmediato y XP real al terminar. La clave estable y el guardia local
- * evitan sumar dos veces aunque se reintente o se reinicie la misma ronda.
+ * Cada acierto envía su XP al momento. La clave es estable por ejercicio y el
+ * guardia local evita sumar dos veces aunque se vuelva a comprobar la ficha.
  */
 export default function PracticaOrden({ modo = 'letras', tarjetas = [], token }) {
   const config = configuracionModo(modo, { tarjetas });
@@ -22,55 +22,50 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
   const [avisoAudio, setAvisoAudio] = useState('');
   const [corregidas, setCorregidas] = useState(() => new Set());
   const [finalizado, setFinalizado] = useState(false);
-  const [estadoXP, setEstadoXP] = useState(null);
-  const envioXPRef = useRef(false);
+  const [xpPorEjercicio, setXpPorEjercicio] = useState({});
+  const [errorXP, setErrorXP] = useState(null);
+  const [guardandoXP, setGuardandoXP] = useState(0);
+  const premiadasRef = useRef(new Set());
+  const enCursoRef = useRef(new Set());
 
   const aciertos = corregidas.size;
   const item = config.items[indice];
+  const esperadaActual = item?.esperada ?? '';
   const fichas = item
     ? item.desordenadas.map((texto, posicion) => ({ id: `${indice}-${posicion}`, texto }))
     : [];
   const seleccionIds = seleccion.map((ficha) => ficha.id);
   const disponibles = fichas.filter((ficha) => !seleccionIds.includes(ficha.id));
-  const contenidoClave = config.items.map((ejercicio) => ejercicio.esperada).join('|');
-  const clave = useMemo(
-    () => claveResultadoOrden(modo, config.items),
-    // La clave depende del contenido, no de la identidad del array recalculado.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [modo, contenidoClave],
+  const claveEjercicio = useMemo(
+    () => (esperadaActual ? claveResultadoEjercicio(modo, { esperada: esperadaActual }) : ''),
+    [modo, esperadaActual],
   );
+  const xpTotal = Object.values(xpPorEjercicio).reduce((suma, xp) => suma + xp, 0);
 
-  const registrarXP = useCallback(async () => {
-    if (!token || envioXPRef.current) return;
-    envioXPRef.current = true;
-    setEstadoXP({ estado: 'guardando' });
-    try {
-      const datos = await enviarResultadoOrden(
-        { modo, clave, aciertos, total: config.items.length },
-        token,
-      );
-      setEstadoXP({ estado: 'listo', datos });
-    } catch (errorApi) {
-      envioXPRef.current = false;
-      setEstadoXP({ estado: 'error', mensaje: errorApi.message });
-    }
-  }, [token, modo, clave, aciertos, config.items.length]);
-
-  useEffect(() => {
-    if (!finalizado) return;
-    if (!token) {
-      setEstadoXP({ estado: 'sin_sesion' });
-      return;
-    }
-    if (envioXPRef.current) {
-      setEstadoXP({
-        estado: 'listo',
-        datos: { xp_ganado: 0, ya_premiado: true, xp_total: null, nivel: null, racha: null },
-      });
-      return;
-    }
-    registrarXP();
-  }, [finalizado, token, registrarXP]);
+  const registrarAcierto = useCallback(
+    async (clave) => {
+      if (!token || !clave || premiadasRef.current.has(clave) || enCursoRef.current.has(clave)) {
+        return;
+      }
+      enCursoRef.current.add(clave);
+      setGuardandoXP((cantidad) => cantidad + 1);
+      try {
+        const datos = await enviarResultadoOrden(
+          { modo, clave, aciertos: 1, total: config.items.length },
+          token,
+        );
+        premiadasRef.current.add(clave);
+        setXpPorEjercicio((anterior) => ({ ...anterior, [clave]: datos?.xp_ganado ?? 0 }));
+        setErrorXP((anterior) => (anterior?.clave === clave ? null : anterior));
+      } catch (errorApi) {
+        setErrorXP({ clave, mensaje: errorApi.message ?? 'No se pudo registrar el XP' });
+      } finally {
+        enCursoRef.current.delete(clave);
+        setGuardandoXP((cantidad) => Math.max(0, cantidad - 1));
+      }
+    },
+    [token, modo, config.items.length],
+  );
 
   const agregar = (ficha) => {
     setSeleccion((anterior) => [...anterior, ficha]);
@@ -93,9 +88,10 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
       modo,
     );
     setResultado(comparacion);
-    // Un índice solo puede contar una vez, aunque vuelvas a comprobar la misma ficha.
     if (comparacion.correcta) {
+      // Un índice solo puede contar una vez, aunque vuelvas a comprobar la ficha.
       setCorregidas((anteriores) => new Set(anteriores).add(indice));
+      registrarAcierto(claveEjercicio);
     }
   };
 
@@ -113,9 +109,9 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
     setResultado(null);
     setAvisoAudio('');
     setCorregidas(new Set());
-    setEstadoXP(null);
+    setErrorXP(null);
     setFinalizado(false);
-    // envioXPRef se mantiene: replayar no puede dar XP otra vez.
+    // El XP ya ganado se conserva: repetir no puede dar puntos dos veces.
   };
 
   const escuchar = () => {
@@ -124,7 +120,6 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
   };
 
   if (finalizado) {
-    const datosXP = estadoXP?.datos;
     return (
       <section className="seccion seccion--estrecha" aria-live="polite">
         <div className="tarjeta aviso aviso--exito resumen-orden" role="status">
@@ -132,32 +127,23 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
           <p>
             Acertaste {aciertos} de {config.items.length} ejercicios de {config.titulo.toLowerCase()}.
           </p>
-          {estadoXP?.estado === 'guardando' ? <p>Registrando tu XP…</p> : null}
-          {estadoXP?.estado === 'sin_sesion' ? (
+          {guardandoXP > 0 ? <p>Registrando los últimos XP…</p> : null}
+          {!token ? (
             <p className="texto-pequeno">Inicia sesión como alumno para registrar tus XP.</p>
           ) : null}
-          {estadoXP?.estado === 'error' ? (
+          {errorXP ? (
             <p className="aviso aviso--error">
-              No se pudo registrar el XP: {estadoXP.mensaje}{' '}
-              <Boton variante="fantasma" tamano="pequeno" onClick={registrarXP}>
-                Reintentar registro
+              No se pudo registrar el XP de un acierto: {errorXP.mensaje}{' '}
+              <Boton variante="fantasma" tamano="pequeno" onClick={() => registrarAcierto(errorXP.clave)}>
+                Reintentar XP
               </Boton>
             </p>
           ) : null}
-          {datosXP ? (
-            <>
-              <p className="resumen-orden__xp">XP ganados: {datosXP.xp_ganado ?? 0}</p>
-              <p className="texto-pequeno">
-                Nivel: {datosXP.nivel ?? '—'} · Racha: {datosXP.racha ?? '—'} · Total:{' '}
-                {datosXP.xp_total ?? '—'}
-              </p>
-              {datosXP.ya_premiado ? (
-                <p className="texto-pequeno texto-suave">
-                  Esta ronda ya tenía XP registrado; repetirla no suma puntos dos veces.
-                </p>
-              ) : null}
-            </>
-          ) : null}
+          <p className="resumen-orden__xp">XP ganados con tus respuestas: {xpTotal}</p>
+          <p className="texto-pequeno texto-suave">
+            Cada respuesta correcta suma XP al momento. Repetir un ejercicio ya premiado no suma
+            puntos dos veces.
+          </p>
           <Boton onClick={reiniciar}>Practicar de nuevo</Boton>
         </div>
       </section>
@@ -242,6 +228,23 @@ export default function PracticaOrden({ modo = 'letras', tarjetas = [], token })
         >
           {resultado ? `${resultado.correcta ? '✓ ' : '✗ '}${resultado.mensaje}` : ''}
         </p>
+        {resultado?.correcta ? (
+          <p className="texto-pequeno texto-suave" role="status" aria-live="polite">
+            {xpPorEjercicio[claveEjercicio] !== undefined
+              ? `+${xpPorEjercicio[claveEjercicio]} XP registrados por este acierto.`
+              : token
+                ? 'Registrando el XP de este acierto…'
+                : 'Inicia sesión como alumno para registrar tus XP.'}
+          </p>
+        ) : null}
+        {errorXP?.clave === claveEjercicio ? (
+          <p className="aviso aviso--error">
+            No se pudo registrar el XP: {errorXP.mensaje}{' '}
+            <Boton variante="fantasma" tamano="pequeno" onClick={() => registrarAcierto(claveEjercicio)}>
+              Reintentar XP
+            </Boton>
+          </p>
+        ) : null}
       </div>
     </section>
   );

@@ -124,7 +124,7 @@ Una cajita de utilidades para cuando estás escribiendo:
 - Colocas el **acento** en la vocal correcta sin saber dónde va el carácter especial.
 - Un botón de **audio** que busca una voz **ru-RU** y limpia signos como «¡Привет!» antes de leer. Así no se oye «privete» con voz española. Si no hay voz rusa, no la imita: muestra la transcripción.
 
-Desde **Estudiar** tienes las prácticas centralizadas: **Flashcards** (todas tus tarjetas, con giro 3D y audio), **Ordenar letras** (formas palabras rusas) y **Ordenar palabras** (formas oraciones). Los ejercicios y ejemplos salen de las tarjetas de tus clases; si todavía no hay, se usan los ejemplos del curso base. En los dos modos nuevos puedes pulsar **Escuchar** para oír la respuesta en ruso y ordenar con el teclado; ganas XP al terminar cada ronda.
+Desde **Estudiar** tienes las prácticas centralizadas: **Flashcards** (todas tus tarjetas, con giro 3D y audio), **Ordenar letras** (formas palabras rusas) y **Ordenar palabras** (formas oraciones). Los ejercicios y ejemplos salen de las tarjetas de tus clases; si todavía no hay, se usan los ejemplos del curso base. En los dos modos nuevos puedes pulsar **Escuchar** para oír la respuesta en ruso y ordenar con el teclado. Ganas 10 XP por cada respuesta correcta en cuanto la compruebas; repetir un ejercicio ya premiado no suma puntos dos veces.
 
 El botón para **hablar al micrófono** se ha retirado porque el reconocimiento de voz del navegador no funcionaba de forma fiable. Ya no verás avisos de permisos ni mensajes de «servicio de voz no respondió»: la práctica depende solo del audio de escucha y del teclado.
 

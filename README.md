@@ -64,7 +64,7 @@ psql "$DATABASE_URL" -f backend/migraciones/011_resultados_orden.sql
 psql "$DATABASE_URL" -f backend/semillas/001_datos_ejemplo.sql
 ```
 
-Las migraciones `007` a `011` son idempotentes. La `011` crea `resultados_orden` con una clave única por alumno, modo y ejercicio: así «Ordenar letras/palabras» da XP real una sola vez, aunque se reintente.
+Las migraciones `007` a `011` son idempotentes. La `011` crea `resultados_orden` con una clave única por alumno, modo y ejercicio: así «Ordenar letras/palabras» da 10 XP reales por cada respuesta correcta al momento, sin duplicarlos al reintentar.
 
 ### 2. Variables de entorno
 

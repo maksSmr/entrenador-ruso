@@ -157,23 +157,38 @@ export function configuracionModo(modo, { tarjetas = [] } = {}) {
   return { ...base, items, origen: 'clase' };
 }
 
-/**
- * Clave corta y estable para el XP: la misma ronda siempre produce la misma
- * clave aunque las fichas salgan barajadas, y no depende del orden de llegada.
- */
-export function claveResultadoOrden(modo = 'letras', items = []) {
-  const contenido = (Array.isArray(items) ? items : [])
-    .map((item) => quitarAcento(String(item?.esperada ?? '')).trim().toLocaleLowerCase('es'))
-    .filter(Boolean)
-    .sort()
-    .join('|');
-
+function hashClave(texto) {
   let hash = 2166136261;
-  for (const caracter of `${modo}:${contenido}`) {
+  for (const caracter of texto) {
     hash ^= caracter.codePointAt(0) || 0;
     hash = Math.imul(hash, 16777619) >>> 0;
   }
-  return `${modo}-${hash.toString(16).padStart(8, '0')}`;
+  return hash.toString(16).padStart(8, '0');
+}
+
+function esperadaNormalizada(item) {
+  return quitarAcento(String(item?.esperada ?? '')).trim().toLocaleLowerCase('es');
+}
+
+/**
+ * Clave corta y estable para identificar una ronda completa (compatibilidad).
+ */
+export function claveResultadoOrden(modo = 'letras', items = []) {
+  const contenido = (Array.isArray(items) ? items : [])
+    .map(esperadaNormalizada)
+    .filter(Boolean)
+    .sort()
+    .join('|');
+  return `${modo}-${hashClave(`${modo}:${contenido}`)}`;
+}
+
+/**
+ * Clave estable de UN ejercicio. El XP se registra al acertar cada ficha, así
+ * que la clave va del contenido esperado: repetir la misma palabra no suma XP
+ * dos veces, aunque cambie el orden de las tarjetas de la clase.
+ */
+export function claveResultadoEjercicio(modo = 'letras', item = {}) {
+  return `${modo}-ej-${hashClave(`${modo}:ejercicio:${esperadaNormalizada(item)}`)}`;
 }
 
 /** Compara el orden elegido con la respuesta esperada usando la tolerancia habitual. */

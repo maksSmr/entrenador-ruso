@@ -387,7 +387,7 @@ Las migraciones están en `backend/migraciones/` y se aplican en este orden:
 | `008_reinicio_sin_xp.sql` | `sin_xp` en `progreso_tarjetas` para no premiar tarjetas reiniciadas. |
 | `009_correo_verificado_por_defecto.sql` | Registro directo: correo verificado al crear la cuenta. |
 | `010_rol_admin.sql` | Amplía el `CHECK` de `rol` con `admin`. |
-| `011_resultados_orden.sql` | `resultados_orden` con clave única por alumno/modo/ejercicio: XP de ordenación idempotente. |
+| `011_resultados_orden.sql` | `resultados_orden` con clave única por alumno/modo/ejercicio: 10 XP por acierto de ordenación registrados al momento, sin doble contaje. |
 
 La semilla `backend/semillas/001_datos_ejemplo.sql` crea a los 5 usuarios, 2 cursos aislados, inscripciones, lecciones, tarjetas, progreso y resultados de quiz. Al final reinicia las secuencias con `setval` para que los nuevos ids no choquen.
 
