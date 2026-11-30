@@ -1,6 +1,8 @@
 :root {
   /* Azul ruso, rojo controlado, dorado suave y marfil: identidad sin saturar. */
   --color-fondo: #f8fafc;
+  --color-fondo-azul: #dbeafe;
+  --color-fondo-rojo: #fee2e2;
   --color-superficie: #ffffff;
   --color-marfil: #fffdf8;
   --color-texto: #102a43;
@@ -40,11 +42,19 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--color-fondo-azul);
 }
 
 body {
   margin: 0;
-  background: linear-gradient(180deg, var(--color-fondo) 0, var(--color-marfil) 100%);
+  /* Fondo global en diagonal: azul arriba a la izquierda, rojo abajo a la derecha. */
+  background: linear-gradient(
+    135deg,
+    var(--color-fondo-azul) 0%,
+    #eef4ff 32%,
+    var(--color-marfil) 58%,
+    var(--color-fondo-rojo) 100%
+  );
   background-attachment: fixed;
   color: var(--color-texto);
   font-family: var(--fuente);
